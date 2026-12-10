@@ -438,23 +438,6 @@ async function renderCard(
   );
 }
 
-export async function renderSampleOgImage(): Promise<ImageResponse> {
-  return renderCard({
-    domain: "secure.com",
-    verdict: "Post-quantum protected",
-    subtitle:
-      "Hybrid ML-KEM key exchange and a full post-quantum certificate chain verified on the wire.",
-    score: 100,
-    grade: "A+",
-    trafficScore: 60,
-    trafficStatus: "post-quantum",
-    trafficDetails: ["X25519MLKEM768", "TLSv1.3", "Min TLSv1.2"],
-    certScore: 40,
-    certStatus: "post-quantum",
-    certDetails: ["ML-DSA-65", "Full PQ chain", "47d lifetime"],
-  });
-}
-
 function articleFor(label: string): string {
   return /^(RSA|ECDSA|Ed|ML-|SLH-|X|A|E|I|O|U)/i.test(label) ? "an" : "a";
 }
