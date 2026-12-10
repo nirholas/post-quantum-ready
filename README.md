@@ -86,7 +86,9 @@ npx post-quantum-ready code .                                   # local folder, 
 npx post-quantum-ready code github:owner/repo --markdown        # any public repo
 curl "https://postquantumready.dev/api/v1/scan-repo?repo=owner/repo"
 ```
-Or paste a repo at [postquantumready.dev/code](https://postquantumready.dev/code). Mark a deliberate exception with `pq-allow: <reason>` on the line, or `pq-allow-file: <reason>` near the top of a file.
+Or paste a repo at [postquantumready.dev/code](https://postquantumready.dev/code). Grades: **A+** (100) no classical public-key crypto, or blockchain keys only; **A** (90 to 96) classical signatures only; **B+ or lower** something to fix, since any `fix` finding caps the score at 79. The score starts at 100 and each class costs points: key exchange 35 for the first finding (up to 50), TLS settings and runtimes 15 (up to 20), weak symmetric crypto 13 (up to 18), signatures 4 (up to 10), blockchain keys 0.
+
+ Mark a deliberate exception with `pq-allow: <reason>` on the line, or `pq-allow-file: <reason>` near the top of a file.
 
 ### 5. README badge
 ```markdown

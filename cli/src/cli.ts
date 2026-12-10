@@ -495,7 +495,7 @@ async function runCode(argv: { targets: string[]; json: boolean; markdown: boole
   }
 
   const all = results.flatMap((r) => r.hits);
-  const { action, counts } = summarize(all);
+  const { action, counts, score, grade } = summarize(all);
   if (argv.json) {
     const out = results.map((r) => ({ target: r.target, files: r.files, truncated: r.truncated, ...summarize(r.hits), hits: r.hits }));
     process.stdout.write(`${JSON.stringify(out.length === 1 ? out[0] : out, null, 2)}\n`);
@@ -514,7 +514,7 @@ async function runCode(argv: { targets: string[]; json: boolean; markdown: boole
       }
     }
     const verdict = action === "fix" ? c.red : action === "none" ? c.green : c.yellow;
-    process.stdout.write(`\n${verdict(c.bold(`Verdict: ${action}`))}  ${ACTION_TEXT[action]}\n`);
+    process.stdout.write(`\n${verdict(c.bold(`Grade ${grade} (${score}/100)  Verdict: ${action}`))}  ${ACTION_TEXT[action]}\n`);
     if (counts.allowed) process.stdout.write(c.dim(`${counts.allowed} finding(s) marked pq-allow were excluded.\n`));
   }
   if (action === "fix" || (argv.strict && action !== "none")) return EXIT_GATE_FAILED;

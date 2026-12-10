@@ -284,6 +284,10 @@ Scan a public GitHub repository, a local folder or files you pass in for cryptog
 - **chain-only**: only blockchain wallet keys, which change only through a protocol upgrade.
 - **none**: no classical public-key cryptography found.
 
+## Grade
+
+Every scan also returns a 0 to 100 \`score\` and a letter \`grade\` on the same A+ to F scale as the TLS report. Grades: **A+** (100) no classical public-key crypto, or blockchain keys only; **A** (90 to 96) classical signatures only; **B+ or lower** something to fix, since any \`fix\` finding caps the score at 79. The score starts at 100 and each class costs points: key exchange 35 for the first finding (up to 50), TLS settings and runtimes 15 (up to 20), weak symmetric crypto 13 (up to 18), signatures 4 (up to 10), blockchain keys 0.
+
 ## Exceptions
 
 Add \`pq-allow: <reason>\` on a line, or \`pq-allow-file: <reason>\` in the first five lines of a file. Allowed findings are reported but never set the verdict.

@@ -99,7 +99,7 @@ npx post-quantum-ready code . --json                 # machine readable
 npx post-quantum-ready code . --strict               # also fail on classical signatures
 ```
 
-Verdicts: `fix` (exit 1), `plan` (classical signatures only), `chain-only` (blockchain keys only), `none`. Vendored libraries, `node_modules` and minified bundles are skipped. Mark a deliberate exception with `pq-allow: <reason>` on the line, or `pq-allow-file: <reason>` in the first five lines of a file.
+Verdicts: `fix` (exit 1), `plan` (classical signatures only), `chain-only` (blockchain keys only), `none`. Grades: **A+** (100) no classical public-key crypto, or blockchain keys only; **A** (90 to 96) classical signatures only; **B+ or lower** something to fix, since any `fix` finding caps the score at 79. The score starts at 100 and each class costs points: key exchange 35 for the first finding (up to 50), TLS settings and runtimes 15 (up to 20), weak symmetric crypto 13 (up to 18), signatures 4 (up to 10), blockchain keys 0. Vendored libraries, `node_modules` and minified bundles are skipped. Mark a deliberate exception with `pq-allow: <reason>` on the line, or `pq-allow-file: <reason>` in the first five lines of a file.
 
 ## Use it in CI
 

@@ -488,7 +488,7 @@ export function registerPostQuantumTools(server: McpServer, deps: PostQuantumToo
     {
       title: "Scan a GitHub repository's code for quantum-vulnerable crypto",
       description:
-        "Download a public GitHub repository and scan its source and config for cryptography that quantum computers break: classical key exchange and public-key encryption (ECDH, X25519, NaCl and libsodium boxes, RSA-OAEP, elliptic-curve integrated encryption), TLS settings that block ML-KEM, runtimes whose TLS cannot negotiate ML-KEM (old Node, Go, Debian), weak symmetric crypto, classical signatures and blockchain keys. Returns a verdict (fix, plan, chain-only, none) and file:line findings.",
+        "Download a public GitHub repository and scan its source and config for cryptography that quantum computers break: classical key exchange and public-key encryption (ECDH, X25519, NaCl and libsodium boxes, RSA-OAEP, elliptic-curve integrated encryption), TLS settings that block ML-KEM, runtimes whose TLS cannot negotiate ML-KEM (old Node, Go, Debian), weak symmetric crypto, classical signatures and blockchain keys. Returns a verdict (fix, plan, chain-only, none), a 0-100 score and an A+ to F grade (A+ clean or chain keys only, A classical signatures only, B+ or lower something to fix), and file:line findings.",
       inputSchema: z.object({
         repo: z.string().min(3).max(200).describe("owner/name or a github.com URL, e.g. nirholas/post-quantum-ready"),
         ref: z.string().max(200).optional().describe("Branch, tag or commit. Defaults to the default branch."),
@@ -530,9 +530,9 @@ export function registerPostQuantumTools(server: McpServer, deps: PostQuantumToo
         scanned++;
         for (const h of scanText(path, f.content)) hits.push({ file: path, ...h });
       }
-      const { action, counts } = summarize(hits);
+      const summary = summarize(hits);
       const text = formatCodeScanMarkdown(`${files.length} file(s)`, { files: scanned, hits });
-      return { content: [{ type: "text", text }], structuredContent: { files: scanned, action, counts, hits } };
+      return { content: [{ type: "text", text }], structuredContent: { files: scanned, ...summary, hits } };
     }
   );
 

@@ -11,6 +11,7 @@ import {
   type CodeAction,
   type FileHit,
 } from "@/lib/code-scan";
+import type { Grade } from "@/lib/grade";
 
 export const MAX_TARBALL_BYTES = 60 * 1024 * 1024;
 const MAX_FILES = 25_000;
@@ -24,6 +25,8 @@ export interface RepoScanReport {
   files: number;
   action: CodeAction;
   counts: Record<string, number>;
+  score: number;
+  grade: Grade;
   hits: FileHit[];
   truncated: boolean;
 }
@@ -194,8 +197,8 @@ async function downloadAndScan(rawRepo: string, rawRef?: string | null): Promise
     throw tooLarge(repo);
   }
   const { files, hits, truncated } = scanTarEntries(readTar(tar));
-  const { action, counts } = summarize(hits);
-  return { repo, ref, scannedAt: new Date().toISOString(), files, action, counts, hits, truncated };
+  const { action, counts, score, grade } = summarize(hits);
+  return { repo, ref, scannedAt: new Date().toISOString(), files, action, counts, score, grade, hits, truncated };
 }
 
 function tooLarge(repo: string): RepoScanError {

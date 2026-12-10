@@ -250,13 +250,15 @@ export function buildOpenApiSpec() {
                 "application/json": {
                   schema: {
                     type: "object",
-                    required: ["repo", "ref", "scannedAt", "files", "action", "counts", "hits", "truncated"],
+                    required: ["repo", "ref", "scannedAt", "files", "action", "score", "grade", "counts", "hits", "truncated"],
                     properties: {
                       repo: { type: "string" },
                       ref: { type: "string" },
                       scannedAt: { type: "string", format: "date-time" },
                       files: { type: "integer" },
                       action: { type: "string", enum: ["fix", "plan", "chain-only", "none"] },
+                      score: { type: "integer", minimum: 0, maximum: 100, description: "100 minus the penalty of each unexcused finding class; anything to fix caps it at 79." },
+                      grade: { type: "string", enum: ["A+", "A", "A-", "B+", "B", "C", "D", "F"], description: "A+ no classical public-key crypto or chain keys only, A classical signatures only, B+ or lower something to fix." },
                       counts: { type: "object", additionalProperties: { type: "integer" } },
                       truncated: { type: "boolean" },
                       hits: {

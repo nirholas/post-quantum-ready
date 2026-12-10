@@ -28,6 +28,18 @@ export default function CodePage() {
           <li><strong className="font-medium text-[#171717]">Classical signatures</strong>: ECDSA, Ed25519, RSA signing. Not harvestable, so plan the ML-DSA move on your own schedule.</li>
           <li><strong className="font-medium text-[#171717]">Blockchain keys</strong>: reported separately, since they change only through a protocol upgrade.</li>
         </ul>
+        <h2 id="grade-heading" className="mt-8 text-[18px] font-semibold tracking-[-0.02em] text-[#171717]">
+          How the grade works
+        </h2>
+        <p className="mt-2 text-[#666666]">
+          Every scan starts at 100 and loses points for each kind of finding that is not marked{" "}
+          <code className="font-mono text-[13px] text-[#171717]">pq-allow</code>: classical key exchange 35 for the first finding (up to 50), TLS settings and runtimes 15 (up to 20), weak symmetric crypto 13 (up to 18), classical signatures 4 (up to 10), blockchain keys 0. Anything that still needs fixing caps the score at 79, so it can never reach the A band.
+        </p>
+        <ul className="mt-2 list-disc space-y-1.5 pl-5 text-[#666666]">
+          <li><strong className="font-medium text-[#171717]">A+</strong>: no classical public-key cryptography, or blockchain keys only.</li>
+          <li><strong className="font-medium text-[#171717]">A</strong>: classical signatures only. Nothing can be harvested today.</li>
+          <li><strong className="font-medium text-[#171717]">B+ and below</strong>: key exchange, a TLS setting, a runtime or symmetric crypto to fix.</li>
+        </ul>
         <p className="mt-3 text-[#666666]">
           Also available as <code className="font-mono text-[13px] text-[#171717]">npx post-quantum-ready code</code>, the{" "}
           <code className="font-mono text-[13px] text-[#171717]">scan_repository</code> and{" "}

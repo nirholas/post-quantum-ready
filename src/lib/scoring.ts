@@ -1,4 +1,5 @@
 import type { CaaProbeResult, DnssecProbeResult } from "./dns-probe";
+import { gradeForScore, type Grade } from "@/lib/grade";
 import type {
   CertChainItem,
   Cnsa2ProbeResult,
@@ -75,7 +76,7 @@ export interface SiteScoreReport {
   provider: ProviderInfo | null;
   noActionNeeded: boolean;
   overallScore: number;
-  grade: "A+" | "A" | "A-" | "B+" | "B" | "C" | "D" | "F";
+  grade: Grade;
   verdict: string;
   summary: string;
   traffic: PillarEvaluation;
@@ -776,15 +777,7 @@ export function scoreProbeResult(
   // --- OVERALL SCORE & GRADE ---
   const overallScore = Math.max(0, Math.min(100, trafficScore + certScore));
 
-  let grade: SiteScoreReport["grade"];
-  if (overallScore >= 97) grade = "A+";
-  else if (overallScore >= 88) grade = "A";
-  else if (overallScore >= 82) grade = "A-";
-  else if (overallScore >= 75) grade = "B+";
-  else if (overallScore >= 65) grade = "B";
-  else if (overallScore >= 50) grade = "C";
-  else if (overallScore >= 35) grade = "D";
-  else grade = "F";
+  let grade: SiteScoreReport["grade"] = gradeForScore(overallScore);
 
   // Once Chrome and Apple's March 15, 2027 cutoff passes, P-256 CA chains trigger full-page browser warnings.
   if (chromeP256CaDeprecation && chromeP256CutoffPassed) {

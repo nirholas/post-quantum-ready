@@ -10,6 +10,8 @@ interface RepoReport {
   files: number;
   action: CodeAction;
   counts: Record<string, number>;
+  score: number;
+  grade: string;
   hits: FileHit[];
   truncated: boolean;
 }
@@ -122,10 +124,16 @@ export function CodeScanner() {
       {report && (
         <section className="mt-6" aria-label={`Results for ${report.repo}`}>
           <div className={`rounded-md border p-4 ${ACTION_STYLE[report.action]}`}>
-            <p className="text-[15px] font-semibold">
-              {report.repo}
-              <span className="font-normal opacity-70">@{report.ref}</span>
-            </p>
+            <div className="flex items-start justify-between gap-4">
+              <p className="text-[15px] font-semibold">
+                {report.repo}
+                <span className="font-normal opacity-70">@{report.ref}</span>
+              </p>
+              <p className="shrink-0 text-right" data-testid="code-grade" aria-label={`Grade ${report.grade}, ${report.score} out of 100`}>
+                <span className="text-[22px] font-semibold leading-none">{report.grade}</span>
+                <span className="ml-1.5 text-[12px] opacity-80">{report.score}/100</span>
+              </p>
+            </div>
             <p className="mt-1 text-[14px]">{ACTION_TEXT[report.action]}</p>
             <p className="mt-2 text-[12px] opacity-80">
               {report.files} source and config files scanned{report.truncated ? " (file limit reached, partial scan)" : ""}

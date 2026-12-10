@@ -178,6 +178,35 @@ describe('summarize', () => {
 	});
 });
 
+describe('grade', () => {
+	const n = (cls: Parameters<typeof c>[0], k: number) => Array.from({ length: k }, () => c(cls));
+	it('grades clean code and chain-only code A+', () => {
+		expect(summarize([])).toMatchObject({ score: 100, grade: 'A+' });
+		expect(summarize(n('chain', 40))).toMatchObject({ score: 100, grade: 'A+' });
+	});
+	it('grades classical signatures alone A, however many there are', () => {
+		expect(summarize([c('sig')])).toMatchObject({ score: 96, grade: 'A' });
+		expect(summarize(n('sig', 30))).toMatchObject({ score: 90, grade: 'A' });
+	});
+	it('keeps anything that needs fixing out of the A band', () => {
+		for (const cls of ['kex', 'tls', 'runtime', 'sym'] as const) {
+			const { action, score, grade } = summarize([c(cls)]);
+			expect(action).toBe('fix');
+			expect(score).toBeLessThanOrEqual(79);
+			expect(grade.startsWith('A')).toBe(false);
+		}
+	});
+	it('charges more for more findings, capped per class', () => {
+		expect(summarize([c('kex')]).score).toBe(65);
+		expect(summarize(n('kex', 3)).score).toBe(61);
+		expect(summarize(n('kex', 100)).score).toBe(50);
+		expect(summarize([...n('kex', 100), ...n('tls', 100), ...n('runtime', 100), ...n('sym', 100)])).toMatchObject({ score: 0, grade: 'F' });
+	});
+	it('does not count pq-allow exceptions', () => {
+		expect(summarize([{ cls: 'kex', allowed: true }, c('sig')])).toMatchObject({ action: 'plan', grade: 'A' });
+	});
+});
+
 describe('scanRepo', () => {
 	const root = mkdtempSync(join(tmpdir(), 'pq-scan-'));
 	afterAll(() => rmSync(root, { recursive: true, force: true }));

@@ -15,6 +15,8 @@
 //   chain    Wallet signatures fixed by a blockchain protocol (ed25519, secp256k1). Reported so nobody
 //            pretends an application can fix them; only the chain can.
 
+import { gradeForScore, type Grade } from "@/lib/grade";
+
 export type CodeClass = "kex" | "tls" | "runtime" | "sym" | "sig" | "chain";
 
 export interface Rule {
@@ -178,12 +180,36 @@ export function scanText(relPath: string, text: string): CodeHit[] {
   return hits;
 }
 
+// Points a class costs: the first unexcused finding, each further one, and the most the class can
+// take. Key exchange carries the weight it has in the TLS rubric (45 of 100); chain keys cost nothing
+// because no application can change them.
+export const CLASS_PENALTY: Record<CodeClass, { first: number; each: number; max: number }> = {
+  kex: { first: 35, each: 2, max: 50 },
+  tls: { first: 15, each: 1, max: 20 },
+  runtime: { first: 15, each: 1, max: 20 },
+  sym: { first: 13, each: 1, max: 18 },
+  sig: { first: 4, each: 1, max: 10 },
+  chain: { first: 0, each: 0, max: 0 },
+};
+// A code base that still has something to fix cannot reach the A band, however few the findings.
+export const FIX_SCORE_CAP = 79;
+
+export interface CodeSummary {
+  action: CodeAction;
+  counts: Record<string, number>;
+  score: number;
+  grade: Grade;
+}
+
 /**
- * Collapse hits into a verdict. 'fix' when the code controls classical key establishment, a TLS
- * setting or runtime that blocks ML-KEM, or sub-256-bit symmetric crypto; 'plan' when it only
- * issues classical signatures; 'chain-only' when its only exposure is wallet keys.
+ * Collapse hits into a verdict and a grade. 'fix' when the code controls classical key
+ * establishment, a TLS setting or runtime that blocks ML-KEM, or sub-256-bit symmetric crypto;
+ * 'plan' when it only issues classical signatures; 'chain-only' when its only exposure is wallet
+ * keys. The score starts at 100 and loses CLASS_PENALTY points per unexcused class: no findings or
+ * chain keys only grade A+, classical signatures alone grade A, and anything to fix grades B+ or
+ * lower.
  */
-export function summarize(hits: Pick<CodeHit, "cls" | "allowed">[]): { action: CodeAction; counts: Record<string, number> } {
+export function summarize(hits: Pick<CodeHit, "cls" | "allowed">[]): CodeSummary {
   const by: Record<string, number> = {};
   for (const h of hits) {
     const k = h.allowed ? "allowed" : h.cls;
@@ -193,7 +219,15 @@ export function summarize(hits: Pick<CodeHit, "cls" | "allowed">[]): { action: C
   if (by.kex || by.tls || by.runtime || by.sym) action = "fix";
   else if (by.sig) action = "plan";
   else if (by.chain) action = "chain-only";
-  return { action, counts: by };
+  let score = 100;
+  for (const cls of Object.keys(CLASS_PENALTY) as CodeClass[]) {
+    const n = by[cls] ?? 0;
+    if (!n) continue;
+    const p = CLASS_PENALTY[cls];
+    score -= Math.min(p.max, p.first + p.each * (n - 1));
+  }
+  score = Math.max(0, action === "fix" ? Math.min(score, FIX_SCORE_CAP) : score);
+  return { action, counts: by, score, grade: gradeForScore(score) };
 }
 
 export const CLASS_LABELS: Record<CodeClass, string> = {
@@ -220,8 +254,8 @@ export function formatCodeScanMarkdown(
   result: { files: number; hits: FileHit[]; truncated?: boolean },
   maxPerClass = 15
 ): string {
-  const { action, counts } = summarize(result.hits);
-  const out = [`## Post-quantum code scan: ${title}`, "", `**Verdict: ${action}.** ${ACTION_TEXT[action]}`, "", `Scanned ${result.files} source and config files.${result.truncated ? " The file limit was reached, so the scan is partial." : ""}`];
+  const { action, counts, score, grade } = summarize(result.hits);
+  const out = [`## Post-quantum code scan: ${title}`, "", `**Grade ${grade} (${score}/100). Verdict: ${action}.** ${ACTION_TEXT[action]}`, "", `Scanned ${result.files} source and config files.${result.truncated ? " The file limit was reached, so the scan is partial." : ""}`];
   for (const cls of CLASS_ORDER) {
     const hits = result.hits.filter((h) => h.cls === cls && !h.allowed);
     if (!hits.length) continue;
