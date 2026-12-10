@@ -35,6 +35,18 @@ describe('kex rules (harvest now, decrypt later)', () => {
 		expect(rules('a.js', 'crypto.publicEncrypt(key, buf)')).toContain('kex.rsa-encrypt');
 		expect(rules('a.ts', "{ name: 'RSA-OAEP', hash: 'SHA-256' }")).toContain('kex.rsa-encrypt');
 		expect(rules('a.js', "import EthCrypto from 'eth-crypto';")).toContain('kex.ecies');
+		expect(rules('a.js', "import { encrypt } from 'eciesjs';")).toContain('kex.ecies');
+		expect(rules('a.py', 'from ecies import encrypt, decrypt')).toContain('kex.ecies');
+		expect(rules('a.py', 'ct = ecies.encrypt(pk_hex, data)')).toContain('kex.ecies');
+		expect(rules('a.go', 'import "github.com/ethereum/go-ethereum/crypto/ecies"')).toContain('kex.ecies');
+		expect(rules('a.rs', 'use ecies::{encrypt, decrypt};')).toContain('kex.ecies');
+		expect(rules('a.ts', 'const ct = encryptECIES(pub, msg);')).toContain('kex.ecies');
+	});
+	it('does not flag the word ECIES in prose, docs copy or UI text', () => {
+		expect(rules('README.md', 'Detects classical key exchange: ECDH, X25519, RSA-OAEP, ECIES.')).toEqual([]);
+		expect(rules('page.tsx', '<li>Classical key exchange: ECDH, X25519, NaCl boxes, RSA-OAEP, ECIES in JS and Go.</li>')).toEqual([]);
+		expect(rules('content.ts', '- **fix**: classical public-key encryption (ECDH, X25519, RSA-OAEP, ECIES), TLS settings')).toEqual([]);
+		expect(rules('a.py', '# ECIES is ECDH-based public-key encryption')).toEqual([]);
 	});
 	it('flags Python, Go and Rust key agreement only in their own languages', () => {
 		expect(rules('a.py', 'from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey')).toContain('kex.py-ecdh');

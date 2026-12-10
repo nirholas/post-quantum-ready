@@ -92,7 +92,9 @@ export const RULES: Rule[] = [
   { id: 'kex.shared-secret', cls: 'kex', re: /\.getSharedSecret\s*\(|\bsharedKey\s*\(\s*[\w.]+\s*,|\bscalarMult\s*\(|x25519\s*\.\s*(scalarMult|getSharedSecret)/, note: 'elliptic-curve shared-secret derivation (ECDH)' },
   { id: 'kex.webcrypto-ecdh', cls: 'kex', re: /name\s*:\s*['"](ECDH|X25519)['"]/, note: 'WebCrypto ECDH / X25519 key agreement' },
   { id: 'kex.rsa-encrypt', cls: 'kex', re: /publicEncrypt\s*\(|['"]RSA-OAEP(-256)?['"]|RSA_PKCS1_OAEP|PKCS1_OAEP|RSA_PKCS1_PADDING|rsa\.EncryptOAEP|rsa\.EncryptPKCS1v15|padding\.OAEP\s*\(/, note: 'RSA public-key encryption / key transport' },
-  { id: 'kex.ecies', cls: 'kex', re: /\becies\b|encryptWithPublicKey|eth-crypto|\beccrypto\b|ecies-geth|eciesjs|\bencryptECIES\b/i, note: 'ECIES is ECDH-based public-key encryption' },
+  // Code-shaped only: a package name in quotes, an import, or a call. The bare word ECIES in prose,
+  // docs copy or UI text is not ECIES in use.
+  { id: 'kex.ecies', cls: 'kex', re: /['"](eciesjs|ecies|eccrypto|eth-crypto|ecies-geth|ecies-parity|@ecies\/[\w.-]+)['"]|\bfrom\s+(ecies|eciespy|coincurve\.ecies)\s+import\b|^\s*import\s+ecies\b|\becies\s*\.\s*(encrypt|decrypt|Encrypt|Decrypt|ImportECDSA|GenerateKey)\b|\/crypto\/ecies"|\buse\s+ecies\b|\becies::|\b(encryptWithPublicKey|decryptWithPrivateKey|encryptECIES|decryptECIES)\s*\(|\beccrypto\s*\.\s*(encrypt|decrypt)\b/, note: 'ECIES is ECDH-based public-key encryption' },
   { id: 'kex.py-ecdh', cls: 'kex', re: /X25519PrivateKey|X448PrivateKey|ec\.ECDH\s*\(|nacl\.public\.(Box|SealedBox|PrivateKey)|from\s+nacl\.public\s+import/, files: /\.py$/, note: 'Python X25519 / ECDH / PyNaCl public-key boxes' },
   { id: 'kex.go-ecdh', cls: 'kex', re: /"crypto\/ecdh"|curve25519\.X25519\s*\(|box\.Seal\s*\(|box\.SealAnonymous\s*\(/, files: /\.go$/, note: 'Go ECDH / NaCl box' },
   { id: 'kex.rust-ecdh', cls: 'kex', re: /x25519_dalek|\bcrypto_box::|\bp256::ecdh\b|\bk256::ecdh\b|diffie_hellman\s*\(/, files: /\.rs$/, note: 'Rust X25519 / ECDH' },
