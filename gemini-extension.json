@@ -1,0 +1,9 @@
+{
+  "name": "post-quantum-ready",
+  "version": "1.1.0",
+  "description": "Grade any website's post-quantum TLS (ML-KEM) and certificates, plus PQ migration deadlines.",
+  "contextFileName": "skills/post-quantum-ready/SKILL.md",
+  "mcpServers": {
+    "post-quantum-ready": { "httpUrl": "https://postquantumready.dev/mcp" }
+  }
+}

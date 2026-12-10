@@ -1,0 +1,11 @@
+{
+  "name": "post-quantum-ready",
+  "owner": { "name": "nirholas", "url": "https://github.com/nirholas" },
+  "plugins": [
+    {
+      "name": "post-quantum-ready",
+      "source": "./",
+      "description": "Post-quantum readiness audits for any website: ML-KEM key exchange, P-256 CA distrust, CNSA 2.0, certificate lifetimes."
+    }
+  ]
+}

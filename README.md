@@ -4,6 +4,7 @@
 
 [![npm](https://img.shields.io/npm/v/post-quantum-ready?label=npm)](https://www.npmjs.com/package/post-quantum-ready)
 [![MCP](https://img.shields.io/badge/MCP-io.github.nirholas%2Fpost--quantum--ready-blue)](https://registry.modelcontextprotocol.io/v0/servers?search=post-quantum-ready)
+[![post-quantum](https://postquantumready.dev/api/v1/badge?domain=postquantumready.dev)](https://postquantumready.dev/postquantumready.dev)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Live](https://img.shields.io/badge/live-postquantumready.dev-black)](https://postquantumready.dev)
 
@@ -66,7 +67,22 @@ Works in Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, Gemini CLI, Cod
 
 Prompt: `audit_post_quantum_readiness` audits a list of domains end to end.
 
-### 4. REST API
+**Claude Code plugin** (MCP tools plus the audit skill):
+```
+/plugin marketplace add nirholas/post-quantum-ready
+/plugin install post-quantum-ready@post-quantum-ready
+```
+**Gemini CLI:** `gemini extensions install https://github.com/nirholas/post-quantum-ready`
+**ChatGPT (custom GPT Actions):** import `https://postquantumready.dev/openapi.json`, no auth.
+**Agent skill:** [`skills/post-quantum-ready/SKILL.md`](skills/post-quantum-ready/SKILL.md) works in any agent that reads skills.
+
+### 4. README badge
+```markdown
+[![post-quantum](https://postquantumready.dev/api/v1/badge?domain=yourdomain.com)](https://postquantumready.dev/yourdomain.com)
+```
+Shows your live grade and score, refreshed hourly.
+
+### 5. REST API
 ```bash
 curl "https://postquantumready.dev/api/v1/check?domain=cloudflare.com"
 curl "https://postquantumready.dev/api/v1/research?scope=upcoming"
@@ -89,7 +105,7 @@ Grades: A+ 97, A 88, A- 82, B+ 75, B 65, C 50, D 35, otherwise F. Full rubric: [
 
 Everything is machine readable:
 
-- [`/llms.txt`](https://postquantumready.dev/llms.txt) and [`/agents.md`](https://postquantumready.dev/agents.md)
+- [`/llms.txt`](https://postquantumready.dev/llms.txt), [`/llms-full.txt`](https://postquantumready.dev/llms-full.txt) and [`/agents.md`](https://postquantumready.dev/agents.md)
 - Any page as Markdown: send `Accept: text/markdown`
 - [`/server.json`](https://postquantumready.dev/server.json) (MCP registry manifest), [`/.well-known/mcp/server-card.json`](https://postquantumready.dev/.well-known/mcp/server-card.json)
 - [`/.well-known/agent-skills/index.json`](https://postquantumready.dev/.well-known/agent-skills/index.json), [`/.well-known/ai-catalog.json`](https://postquantumready.dev/.well-known/ai-catalog.json), [`/.well-known/api-catalog`](https://postquantumready.dev/.well-known/api-catalog) (RFC 9727)
