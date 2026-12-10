@@ -216,6 +216,19 @@ export default function MethodologyPage() {
             chain: 0 pts
           </li>
         </ul>
+
+        <h3 className="mt-5 text-[15px] font-semibold text-[#171717]">Shared platform hostnames</h3>
+        <p className="mt-2 text-[#666666]">
+          A name under a platform&apos;s own domain (for example{" "}
+          <code className="font-mono text-[13px]">*.workers.dev</code>,{" "}
+          <code className="font-mono text-[13px]">*.vercel.app</code>,{" "}
+          <code className="font-mono text-[13px]">*.github.io</code> or{" "}
+          <code className="font-mono text-[13px]">*.run.app</code>) is scored exactly like any
+          other, because visitors get that certificate either way. The report adds one step that
+          says the platform, not the site owner, picks the CA, key type, CAA and DNSSEC there, and
+          how to serve the site from a domain you own instead. DNSSEC and CAA advice is left out for
+          these names, since only the platform can act on it.
+        </p>
       </section>
 
       <section aria-labelledby="grades-heading" className="border-t border-[#eaeaea] pt-8">

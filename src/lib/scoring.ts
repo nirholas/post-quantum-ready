@@ -247,9 +247,58 @@ function buildExtendedDnsChecks(extended: ExtendedReport): PillarEvaluation["che
   ];
 }
 
+// Hostnames handed out under a platform's own domain. The platform issues the certificate and runs
+// the DNS zone, so the owner of a site served there cannot change the CA, key type, CAA or DNSSEC.
+interface SharedPlatform {
+  suffix: string;
+  platform: string;
+  howTo: string;
+}
+
+const SHARED_PLATFORMS: SharedPlatform[] = [
+  { suffix: "workers.dev", platform: "Cloudflare Workers", howTo: "Add a domain you own to Cloudflare and attach the Worker to it with a route on that zone. A route serves the zone's own edge certificate, whose CA you choose in SSL/TLS > Edge Certificates (Let's Encrypt issues from a P-384 intermediate). A Workers Custom Domain or the workers.dev name uses a certificate Cloudflare picks for you." },
+  { suffix: "pages.dev", platform: "Cloudflare Pages", howTo: "Add a domain you own as a custom domain on the Pages project, with the zone on your Cloudflare account so you choose its edge certificate CA." },
+  { suffix: "vercel.app", platform: "Vercel", howTo: "Add a domain you own under the project's Domains settings." },
+  { suffix: "netlify.app", platform: "Netlify", howTo: "Add a domain you own under the site's Domain management settings." },
+  { suffix: "github.io", platform: "GitHub Pages", howTo: "Set a custom domain in the repository's Pages settings, or serve the site through a CDN on a domain you own." },
+  { suffix: "run.app", platform: "Google Cloud Run", howTo: "Put a domain you own in front of the service with a global external Application Load Balancer (where you choose the certificate) or a CDN." },
+  { suffix: "web.app", platform: "Firebase Hosting", howTo: "Connect a domain you own in the Firebase Hosting console." },
+  { suffix: "firebaseapp.com", platform: "Firebase Hosting", howTo: "Connect a domain you own in the Firebase Hosting console." },
+  { suffix: "appspot.com", platform: "Google App Engine", howTo: "Map a domain you own to the app, or put a load balancer with your own certificate in front of it." },
+  { suffix: "herokuapp.com", platform: "Heroku", howTo: "Add a domain you own to the app and serve it through a CDN or Heroku SSL with a certificate you choose." },
+  { suffix: "azurewebsites.net", platform: "Azure App Service", howTo: "Add a custom domain to the app and bind a certificate you choose." },
+  { suffix: "azurestaticapps.net", platform: "Azure Static Web Apps", howTo: "Add a custom domain to the static web app." },
+  { suffix: "onrender.com", platform: "Render", howTo: "Add a domain you own under the service's Custom Domains settings." },
+  { suffix: "fly.dev", platform: "Fly.io", howTo: "Add a domain you own with fly certs add, or serve the app through a CDN on your own domain." },
+  { suffix: "up.railway.app", platform: "Railway", howTo: "Add a domain you own under the service's Networking settings." },
+  { suffix: "deno.dev", platform: "Deno Deploy", howTo: "Add a domain you own to the project." },
+  { suffix: "amplifyapp.com", platform: "AWS Amplify", howTo: "Add a domain you own under the app's Custom domains settings." },
+  { suffix: "cloudfront.net", platform: "Amazon CloudFront", howTo: "Add a domain you own as an alternate domain name on the distribution with an ACM certificate (ECDSA P-384 is available)." },
+  { suffix: "surge.sh", platform: "Surge", howTo: "Publish the project to a domain you own." },
+];
+
+/** The shared platform a hostname belongs to, or null for a domain the site owner controls. */
+export function sharedPlatformHost(domain: string): SharedPlatform | null {
+  const host = domain.trim().toLowerCase().replace(/\.$/, "");
+  return SHARED_PLATFORMS.find((p) => host.endsWith(`.${p.suffix}`)) ?? null;
+}
+
+function buildSharedPlatformRecommendation(
+  domain: string,
+  platform: SharedPlatform,
+  certIsStrong: boolean
+): SiteScoreReport["recommendations"][number] {
+  return {
+    priority: certIsStrong ? "good" : "next",
+    title: `Serve from your own domain: ${platform.suffix} is a shared ${platform.platform} hostname`,
+    detail: `${domain} is a ${platform.platform} address. ${platform.platform} issues its certificate and runs the ${platform.suffix} DNS zone, so the CA, key type, CAA and DNSSEC on this name are the platform's choices, not yours, and the certificate findings above describe them. ${platform.howTo} On your own domain you choose a P-384 or RSA-3072 chain, publish CAA and sign the zone, and you can redirect this address to it. Point links, listings and canonical URLs at your domain.`,
+  };
+}
+
 function buildExtendedRecommendations(
   extended: ExtendedReport,
-  serverSupportsPq: boolean
+  serverSupportsPq: boolean,
+  ownsDnsZone: boolean
 ): SiteScoreReport["recommendations"] {
   const recs: SiteScoreReport["recommendations"] = [];
   const { pqPreference, cnsa2, dnssec, caa } = extended;
@@ -271,6 +320,8 @@ function buildExtendedRecommendations(
         "NSA's CNSA 2.0 advisory requires ML-KEM-1024 and sets a transition window from 2027 (new National Security System acquisitions must be compliant) to 2033 (exclusive use for web servers and cloud services). X25519MLKEM768 uses ML-KEM-768, which is below that level. If you sell to US national security systems or want the same margin, enable SecP384r1MLKEM1024 where your TLS stack supports it.",
     });
   }
+
+  if (!ownsDnsZone) return recs;
 
   if (dnssec.status === "unsigned") {
     recs.push({
@@ -890,7 +941,18 @@ export function scoreProbeResult(
     });
   }
 
-  recommendations.push(...buildExtendedRecommendations(extended, serverSupportsPq));
+  const platform = sharedPlatformHost(probe.domain);
+  if (platform) {
+    recommendations.push(
+      buildSharedPlatformRecommendation(
+        probe.domain,
+        platform,
+        certStatus === "interim" || certStatus === "post-quantum"
+      )
+    );
+  }
+
+  recommendations.push(...buildExtendedRecommendations(extended, serverSupportsPq, platform === null));
 
   const priorityOrder = { now: 0, next: 1, good: 2 } as const;
   recommendations.sort((a, b) => priorityOrder[a.priority] - priorityOrder[b.priority]);

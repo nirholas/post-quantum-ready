@@ -117,6 +117,8 @@ OpenAPI 3.1 at [`/openapi.json`](https://postquantumready.dev/openapi.json). Err
 | Certificate lifetime | 12 | Validity against the 200 / 100 / 47 day schedule |
 | Extended (reported, 0 points) | | Server prefers PQ (HelloRetryRequest), CNSA 2.0 groups, DNSSEC with algorithm, CAA policy |
 
+Shared platform hostnames (`*.workers.dev`, `*.vercel.app`, `*.github.io`, `*.run.app` and others) are scored the same way, and the report says the platform controls their certificate and how to move to your own domain.
+
 Grades: A+ 97, A 88, A- 82, B+ 75, B 65, C 50, D 35, otherwise F. Full rubric: [/methodology](https://postquantumready.dev/methodology).
 
 ## Guides

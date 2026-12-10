@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { scoreProbeResult } from "@/lib/scoring";
+import { scoreProbeResult, sharedPlatformHost } from "@/lib/scoring";
 import { NAMED_GROUPS } from "@/lib/tls-probe";
 import {
   NOW,
@@ -370,5 +370,51 @@ describe("extended checks", () => {
     expect(report.extended.cnsa2).toBe(probe.cnsa2);
     expect(report.extended.dnssec).toBe(probe.dnssec);
     expect(report.extended.caa).toBe(probe.caa);
+  });
+});
+
+describe("shared platform hostnames", () => {
+  const noCaa = { status: "none" as const, foundAt: null, issuers: [], wildcardIssuers: null, issuanceForbidden: false, iodef: [], records: [], resolver: "cloudflare" as const };
+  const unsigned = { status: "unsigned" as const, zone: "workers.dev", validated: null, algorithms: [], postQuantum: false as const, resolver: "cloudflare" as const };
+  // The chain Cloudflare presents on *.workers.dev in December 2026: P-256 leaf under Let's Encrypt YE1 (P-384).
+  const opts: ProbeFixtureOptions = {
+    groupId: 0x11ec,
+    chain: [
+      makeCert("leaf", ecdsaP256),
+      makeCert("intermediate", ecdsaP384, { lifetimeDays: 1096 }),
+      makeCert("root", ecdsaP384, { lifetimeDays: 9000 }),
+    ],
+    caa: noCaa,
+    dnssec: unsigned,
+  };
+  const on = (domain: string) => scoreProbeResult({ ...makeProbe(opts), domain }, NOW);
+
+  it("recognises subdomains of shared platform suffixes, never the suffix alone or a look-alike", () => {
+    expect(sharedPlatformHost("post-quantum-ready.nirholas.workers.dev")?.platform).toBe("Cloudflare Workers");
+    expect(sharedPlatformHost("My-App.Vercel.App.")?.platform).toBe("Vercel");
+    expect(sharedPlatformHost("nirholas.github.io")?.platform).toBe("GitHub Pages");
+    expect(sharedPlatformHost("svc-123.us-central1.run.app")?.platform).toBe("Google Cloud Run");
+    expect(sharedPlatformHost("workers.dev")).toBeNull();
+    expect(sharedPlatformHost("notworkers.dev")).toBeNull();
+    expect(sharedPlatformHost("postquantumready.dev")).toBeNull();
+  });
+
+  it("tells the owner the platform controls the certificate, and how to move to their own domain", () => {
+    const report = on("post-quantum-ready.nirholas.workers.dev");
+    const rec = report.recommendations.find((r) => r.title.includes("shared"));
+    expect(rec?.priority).toBe("next");
+    expect(rec?.title).toContain("workers.dev");
+    expect(rec?.detail).toContain("Cloudflare Workers");
+    expect(rec?.detail).toContain("route");
+  });
+
+  it("drops DNSSEC and CAA advice the owner cannot act on, and never changes the score", () => {
+    const shared = on("post-quantum-ready.nirholas.workers.dev");
+    const own = on("example.test");
+    expect(shared.overallScore).toBe(own.overallScore);
+    expect(shared.grade).toBe(own.grade);
+    expect(shared.recommendations.some((r) => r.title.includes("CAA") || r.title.includes("DNSSEC"))).toBe(false);
+    expect(own.recommendations.some((r) => r.title.includes("CAA"))).toBe(true);
+    expect(own.recommendations.some((r) => r.title.includes("shared"))).toBe(false);
   });
 });
