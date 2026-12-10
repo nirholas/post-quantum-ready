@@ -119,6 +119,11 @@ OpenAPI 3.1 at [`/openapi.json`](https://postquantumready.dev/openapi.json). Err
 
 Grades: A+ 97, A 88, A- 82, B+ 75, B 65, C 50, D 35, otherwise F. Full rubric: [/methodology](https://postquantumready.dev/methodology).
 
+## Guides
+
+- [Turn on post-quantum TLS by stack](docs/enable-ml-kem.md): nginx, Node.js, Go, Caddy, Cloudflare, certificates
+- [Post-quantum briefing, December 2026](docs/post-quantum-briefing-2026-12.md): the NSA advisory, standards, timelines and vendor moves, sourced
+
 ## For AI agents and crawlers
 
 Everything is machine readable:
