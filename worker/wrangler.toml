@@ -3,7 +3,7 @@ main = "src/index.js"
 compatibility_date = "2026-11-01"
 workers_dev = true
 routes = [
-  { pattern = "postquantumready.dev", custom_domain = true },
+  { pattern = "postquantumready.dev/*", zone_name = "postquantumready.dev" },
 ]
 
 [vars]
