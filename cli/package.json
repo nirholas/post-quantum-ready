@@ -21,7 +21,7 @@
     "url": "git+https://github.com/nirholas/post-quantum-ready.git",
     "directory": "cli"
   },
-  "homepage": "https://post-quantum-ready.nirholas.workers.dev",
+  "homepage": "https://postquantumready.dev",
   "bugs": {
     "url": "https://github.com/nirholas/post-quantum-ready/issues"
   },

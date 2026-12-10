@@ -10,10 +10,20 @@ const HOP_BY_HOP = ["connection", "keep-alive", "proxy-connection", "transfer-en
 export default {
   /**
    * @param {Request} request
-   * @param {{ ORIGIN_URL: string, ORIGIN_SHARED_SECRET: string }} env
+   * @param {{ ORIGIN_URL: string, ORIGIN_SHARED_SECRET: string, CANONICAL_HOST?: string }} env
    */
   async fetch(request, env) {
     const incoming = new URL(request.url);
+    // Send page views on the old workers.dev address to the canonical domain. API, MCP and
+    // .well-known calls are proxied as before so existing clients and POST bodies keep working.
+    if (
+      env.CANONICAL_HOST &&
+      incoming.hostname.endsWith(".workers.dev") &&
+      (request.method === "GET" || request.method === "HEAD") &&
+      !/^\/(api|mcp|sse|\.well-known)(\/|$)/.test(incoming.pathname)
+    ) {
+      return Response.redirect(`https://${env.CANONICAL_HOST}${incoming.pathname}${incoming.search}`, 301);
+    }
     const origin = new URL(env.ORIGIN_URL);
     const target = new URL(incoming.pathname + incoming.search, origin);
 

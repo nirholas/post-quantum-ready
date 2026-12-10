@@ -43,7 +43,7 @@ three.ws  90/100  A  Post-quantum traffic, classical certificates
   Next steps
     next  Consider RSA-3072 or P-384 certificates
     good  Traffic encryption is post-quantum ready
-  https://post-quantum-ready.nirholas.workers.dev/three.ws
+  https://postquantumready.dev/three.ws
 
 google.com  50/100  C  Post-quantum traffic, P-256 CA losing Chrome & Apple trust
   Key exchange  X25519MLKEM768 (0x11ec)
@@ -57,7 +57,7 @@ google.com  50/100  C  Post-quantum traffic, P-256 CA losing Chrome & Apple trus
     now   Replace P-256 CA certificate before March 15, 2027 (in 95 days)
     now   Disable deprecated TLSv1.0 (enforce TLS 1.2 minimum)
     next  Disable non-forward-secret RSA key exchange on TLS 1.2
-  https://post-quantum-ready.nirholas.workers.dev/google.com
+  https://postquantumready.dev/google.com
 ```
 
 Output is colored on a terminal and plain when piped. `NO_COLOR` and `--no-color` are respected, `FORCE_COLOR` forces color on.
@@ -160,11 +160,11 @@ Then ask: "Is example.com ready for post-quantum TLS?" The server keeps a five m
 No Node.js needed. Point any streamable HTTP MCP client at the hosted server:
 
 ```text
-https://post-quantum-ready.nirholas.workers.dev/mcp
+https://postquantumready.dev/mcp
 ```
 
 ```bash
-claude mcp add --transport http post-quantum-ready https://post-quantum-ready.nirholas.workers.dev/mcp
+claude mcp add --transport http post-quantum-ready https://postquantumready.dev/mcp
 ```
 
 The remote server scans from the hosted region and is rate limited. Use the local `mcp` command to probe from your own network.
@@ -178,13 +178,13 @@ A site scores 0 to 100 from two pillars:
 | Traffic encryption | 60 | Negotiated key exchange group (45): standardized ML-KEM hybrids earn full marks, the old Kyber draft earns 30, classical curves earn little or nothing. Protocol and forward secrecy (15): TLS 1.3 with TLS 1.0 and 1.1 disabled. |
 | Certificates | 40 | Chain algorithm strength (28): post-quantum, then P-384 or RSA-3072+, then RSA-2048, then non-CNSA ECC. Certificate lifetime (12) as a rotation agility proxy. Any chain through an ECDSA P-256 CA scores 0 on this pillar. |
 
-Grades run `A+` (97 to 100, requires post-quantum certificates, not yet reachable on the public web), `A`, `A-`, `B+`, `B`, `C`, `D`, to `F`. The full rubric is at [the methodology page](https://post-quantum-ready.nirholas.workers.dev/methodology). References include NIST FIPS 203, IETF `draft-ietf-tls-ecdhe-mlkem`, NSA CNSA 2.0, and the Chrome and Apple P-256 CA deprecation announcements.
+Grades run `A+` (97 to 100, requires post-quantum certificates, not yet reachable on the public web), `A`, `A-`, `B+`, `B`, `C`, `D`, to `F`. The full rubric is at [the methodology page](https://postquantumready.dev/methodology). References include NIST FIPS 203, IETF `draft-ietf-tls-ecdhe-mlkem`, NSA CNSA 2.0, and the Chrome and Apple P-256 CA deprecation announcements.
 
 ## Links
 
-- Website and web scanner: https://post-quantum-ready.nirholas.workers.dev
-- Methodology: https://post-quantum-ready.nirholas.workers.dev/methodology
-- Developer docs (REST API, OpenAPI, MCP): https://post-quantum-ready.nirholas.workers.dev/docs
+- Website and web scanner: https://postquantumready.dev
+- Methodology: https://postquantumready.dev/methodology
+- Developer docs (REST API, OpenAPI, MCP): https://postquantumready.dev/docs
 - Source and issues: https://github.com/nirholas/post-quantum-ready
 
 ## Credit

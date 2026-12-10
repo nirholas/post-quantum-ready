@@ -5,7 +5,7 @@
 [![npm](https://img.shields.io/npm/v/post-quantum-ready?label=npm)](https://www.npmjs.com/package/post-quantum-ready)
 [![MCP](https://img.shields.io/badge/MCP-io.github.nirholas%2Fpost--quantum--ready-blue)](https://registry.modelcontextprotocol.io/v0/servers?search=post-quantum-ready)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-[![Live](https://img.shields.io/badge/live-post--quantum--ready.nirholas.workers.dev-black)](https://post-quantum-ready.nirholas.workers.dev)
+[![Live](https://img.shields.io/badge/live-postquantumready.dev-black)](https://postquantumready.dev)
 
 Post-Quantum Ready grades any public website on how well it holds up against quantum attacks. It runs a real TLS 1.3 handshake, checks for hybrid ML-KEM key exchange (X25519MLKEM768), checks whether the server prefers it, tests CNSA 2.0 groups (SecP384r1MLKEM1024, MLKEM1024), and reads the full X.509 chain, DNSSEC and CAA records. You get a 0 to 100 score, an A+ to F grade, and a fix list.
 
@@ -13,7 +13,7 @@ Post-Quantum Ready grades any public website on how well it holds up against qua
 npx post-quantum-ready yourdomain.com
 ```
 
-**Web:** [post-quantum-ready.nirholas.workers.dev](https://post-quantum-ready.nirholas.workers.dev) &nbsp;|&nbsp; **API:** `GET /api/v1/check?domain=` &nbsp;|&nbsp; **MCP:** `https://post-quantum-ready.nirholas.workers.dev/mcp` &nbsp;|&nbsp; **Deadlines:** [/research](https://post-quantum-ready.nirholas.workers.dev/research)
+**Web:** [postquantumready.dev](https://postquantumready.dev) &nbsp;|&nbsp; **API:** `GET /api/v1/check?domain=` &nbsp;|&nbsp; **MCP:** `https://postquantumready.dev/mcp` &nbsp;|&nbsp; **Deadlines:** [/research](https://postquantumready.dev/research)
 
 ---
 
@@ -29,7 +29,7 @@ Post-Quantum Ready tells you exactly where you stand on each of these.
 ## Use it
 
 ### 1. In the browser
-Open [post-quantum-ready.nirholas.workers.dev](https://post-quantum-ready.nirholas.workers.dev) and type a domain. Every report has a shareable URL (`/yourdomain.com`) and its own social card.
+Open [postquantumready.dev](https://postquantumready.dev) and type a domain. Every report has a shareable URL (`/yourdomain.com`) and its own social card.
 
 ### 2. From the terminal or CI
 ```bash
@@ -44,7 +44,7 @@ Exit codes: `0` pass, `1` gate failed, `2` usage error, `3` every domain failed 
 
 Remote, nothing to install:
 ```bash
-claude mcp add --transport http post-quantum-ready https://post-quantum-ready.nirholas.workers.dev/mcp
+claude mcp add --transport http post-quantum-ready https://postquantumready.dev/mcp
 ```
 
 Local stdio server:
@@ -68,10 +68,10 @@ Prompt: `audit_post_quantum_readiness` audits a list of domains end to end.
 
 ### 4. REST API
 ```bash
-curl "https://post-quantum-ready.nirholas.workers.dev/api/v1/check?domain=cloudflare.com"
-curl "https://post-quantum-ready.nirholas.workers.dev/api/v1/research?scope=upcoming"
+curl "https://postquantumready.dev/api/v1/check?domain=cloudflare.com"
+curl "https://postquantumready.dev/api/v1/research?scope=upcoming"
 ```
-OpenAPI 3.1 at [`/openapi.json`](https://post-quantum-ready.nirholas.workers.dev/openapi.json). Errors are RFC 9457 `application/problem+json`. Rate limits are sent in IETF `RateLimit` headers. CORS is open.
+OpenAPI 3.1 at [`/openapi.json`](https://postquantumready.dev/openapi.json). Errors are RFC 9457 `application/problem+json`. Rate limits are sent in IETF `RateLimit` headers. CORS is open.
 
 ## What gets checked
 
@@ -83,17 +83,17 @@ OpenAPI 3.1 at [`/openapi.json`](https://post-quantum-ready.nirholas.workers.dev
 | Certificate lifetime | 12 | Validity against the 200 / 100 / 47 day schedule |
 | Extended (reported, 0 points) | | Server prefers PQ (HelloRetryRequest), CNSA 2.0 groups, DNSSEC with algorithm, CAA policy |
 
-Grades: A+ 97, A 88, A- 82, B+ 75, B 65, C 50, D 35, otherwise F. Full rubric: [/methodology](https://post-quantum-ready.nirholas.workers.dev/methodology).
+Grades: A+ 97, A 88, A- 82, B+ 75, B 65, C 50, D 35, otherwise F. Full rubric: [/methodology](https://postquantumready.dev/methodology).
 
 ## For AI agents and crawlers
 
 Everything is machine readable:
 
-- [`/llms.txt`](https://post-quantum-ready.nirholas.workers.dev/llms.txt) and [`/agents.md`](https://post-quantum-ready.nirholas.workers.dev/agents.md)
+- [`/llms.txt`](https://postquantumready.dev/llms.txt) and [`/agents.md`](https://postquantumready.dev/agents.md)
 - Any page as Markdown: send `Accept: text/markdown`
-- [`/server.json`](https://post-quantum-ready.nirholas.workers.dev/server.json) (MCP registry manifest), [`/.well-known/mcp/server-card.json`](https://post-quantum-ready.nirholas.workers.dev/.well-known/mcp/server-card.json)
-- [`/.well-known/agent-skills/index.json`](https://post-quantum-ready.nirholas.workers.dev/.well-known/agent-skills/index.json), [`/.well-known/ai-catalog.json`](https://post-quantum-ready.nirholas.workers.dev/.well-known/ai-catalog.json), [`/.well-known/api-catalog`](https://post-quantum-ready.nirholas.workers.dev/.well-known/api-catalog) (RFC 9727)
-- [`/api/v1/research`](https://post-quantum-ready.nirholas.workers.dev/api/v1/research): the deadline dataset as JSON ([source](src/data/pq-research.json))
+- [`/server.json`](https://postquantumready.dev/server.json) (MCP registry manifest), [`/.well-known/mcp/server-card.json`](https://postquantumready.dev/.well-known/mcp/server-card.json)
+- [`/.well-known/agent-skills/index.json`](https://postquantumready.dev/.well-known/agent-skills/index.json), [`/.well-known/ai-catalog.json`](https://postquantumready.dev/.well-known/ai-catalog.json), [`/.well-known/api-catalog`](https://postquantumready.dev/.well-known/api-catalog) (RFC 9727)
+- [`/api/v1/research`](https://postquantumready.dev/api/v1/research): the deadline dataset as JSON ([source](src/data/pq-research.json))
 
 ## Run it yourself
 

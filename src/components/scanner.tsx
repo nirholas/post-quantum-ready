@@ -1056,7 +1056,7 @@ export function Scanner({
                     showWatermark ? "block opacity-100" : "hidden sm:block opacity-0"
                   }`}
                 >
-                  post-quantum-ready.nirholas.workers.dev
+                  postquantumready.dev
                 </div>
                 <div className="flex items-baseline gap-2 tabular-nums sm:justify-end">
                   <span
@@ -1250,7 +1250,7 @@ export function Scanner({
                     showWatermark ? "opacity-100" : "opacity-0"
                   }`}
                 >
-                  post-quantum-ready.nirholas.workers.dev
+                  postquantumready.dev
                 </span>
               </div>
 
@@ -1331,7 +1331,7 @@ export function Scanner({
                     showWatermark ? "opacity-100" : "opacity-0"
                   }`}
                 >
-                  post-quantum-ready.nirholas.workers.dev
+                  postquantumready.dev
                 </span>
               </div>
 

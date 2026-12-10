@@ -9,19 +9,19 @@ Do not use this service for internal/private hostnames, localhost, or raw IP add
 ## Preferred ways for agents to call it
 
 1. **Streamable HTTP MCP server (preferred):**
-   - Endpoint: `https://post-quantum-ready.nirholas.workers.dev/mcp` (public, read-only, no authentication required)
+   - Endpoint: `https://postquantumready.dev/mcp` (public, read-only, no authentication required)
    - Tools:
      - `check_domain`: Pass `{"domain": "cloudflare.com"}` (optional `"response_format": "markdown" | "json"`). Runs a live TLS 1.3 handshake and X.509 chain audit (5-minute cache) and returns text plus typed `structuredContent`.
      - `get_scoring_methodology`: No arguments. Returns the full 100-point rubric and grade boundaries.
      - `get_developer_docs`: No arguments. Returns API, MCP, rate-limit, and error-model documentation.
    - Discovery metadata:
-     - `https://post-quantum-ready.nirholas.workers.dev/.well-known/ai-catalog.json`
-     - `https://post-quantum-ready.nirholas.workers.dev/mcp/server-card`
-     - `https://post-quantum-ready.nirholas.workers.dev/server.json`
+     - `https://postquantumready.dev/.well-known/ai-catalog.json`
+     - `https://postquantumready.dev/mcp/server-card`
+     - `https://postquantumready.dev/server.json`
 
 2. **Public REST JSON API:**
-   - `GET https://post-quantum-ready.nirholas.workers.dev/api/v1/check?domain=cloudflare.com`
-   - OpenAPI 3.1: `https://post-quantum-ready.nirholas.workers.dev/openapi.json`
+   - `GET https://postquantumready.dev/api/v1/check?domain=cloudflare.com`
+   - OpenAPI 3.1: `https://postquantumready.dev/openapi.json`
    - Errors use RFC 9457 `application/problem+json` with `code`, `detail`, and `resolution`.
 
 3. **Markdown content negotiation:**

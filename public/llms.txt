@@ -2,10 +2,10 @@
 
 > Live TLS 1.3 handshake probe and X.509 certificate chain inspector scoring public websites on post-quantum readiness, based solely on observable wire-level checks.
 
-- Site: https://post-quantum-ready.nirholas.workers.dev (redirects from post-quantum-ready.nirholas.workers.dev, .dev, and .org)
+- Site: https://postquantumready.dev (redirects from postquantumready.dev, .dev, and .org)
 - Source (MIT): https://github.com/nirholas/post-quantum-ready
-- Streamable HTTP MCP server: https://post-quantum-ready.nirholas.workers.dev/mcp
-- Public JSON API: https://post-quantum-ready.nirholas.workers.dev/api/v1/check?domain=cloudflare.com
+- Streamable HTTP MCP server: https://postquantumready.dev/mcp
+- Public JSON API: https://postquantumready.dev/api/v1/check?domain=cloudflare.com
 
 ## When to use this
 
@@ -18,34 +18,34 @@ Best-fit agent tasks:
 - Checking leaf certificate lifetimes against the CA/Browser Forum schedule (200 days in 2026, 100 days in March 2027, 47 days in 2029).
 
 How to call it:
-- Preferred for MCP clients: connect via Streamable HTTP (no credentials) to `https://post-quantum-ready.nirholas.workers.dev/mcp` and call `check_domain` with `{"domain": "example.com"}`. Use `get_scoring_methodology` for the rubric and `get_developer_docs` for integration details.
-- Preferred for scripts and curl: call `GET https://post-quantum-ready.nirholas.workers.dev/api/v1/check?domain=example.com`.
+- Preferred for MCP clients: connect via Streamable HTTP (no credentials) to `https://postquantumready.dev/mcp` and call `check_domain` with `{"domain": "example.com"}`. Use `get_scoring_methodology` for the rubric and `get_developer_docs` for integration details.
+- Preferred for scripts and curl: call `GET https://postquantumready.dev/api/v1/check?domain=example.com`.
 - Token-light page reading: send `Accept: text/markdown` to any public page (`/`, `/docs`, `/methodology`, `/research`, `/about`, `/contact`, `/privacy`).
 
 Do not use this service to probe private/internal hosts, localhost, or raw IP addresses (all are blocked by SSRF protection), and do not treat a score as a formal compliance certification.
 
 ## Main pages and discovery endpoints
 
-- [Web app and live scanner](https://post-quantum-ready.nirholas.workers.dev/)
-- [Developer docs (MCP and REST API)](https://post-quantum-ready.nirholas.workers.dev/docs)
-- [100-point scoring methodology](https://post-quantum-ready.nirholas.workers.dev/methodology)
-- [Post-quantum deadlines and standards timeline](https://post-quantum-ready.nirholas.workers.dev/research) (JSON: /api/v1/research, MCP tool: get_pq_deadlines)
+- [Web app and live scanner](https://postquantumready.dev/)
+- [Developer docs (MCP and REST API)](https://postquantumready.dev/docs)
+- [100-point scoring methodology](https://postquantumready.dev/methodology)
+- [Post-quantum deadlines and standards timeline](https://postquantumready.dev/research) (JSON: /api/v1/research, MCP tool: get_pq_deadlines)
 - [npm CLI and stdio MCP server](https://www.npmjs.com/package/post-quantum-ready): `npx post-quantum-ready example.com`, `npx -y post-quantum-ready mcp`
 - [Source code (MIT)](https://github.com/nirholas/post-quantum-ready)
-- [About](https://post-quantum-ready.nirholas.workers.dev/about)
-- [Contact and bug reports](https://post-quantum-ready.nirholas.workers.dev/contact)
-- [Privacy policy](https://post-quantum-ready.nirholas.workers.dev/privacy)
-- [Pricing (free and open source)](https://post-quantum-ready.nirholas.workers.dev/pricing.md)
-- [Agent instructions](https://post-quantum-ready.nirholas.workers.dev/agents.md)
-- [Streamable HTTP MCP server](https://post-quantum-ready.nirholas.workers.dev/mcp)
-- [MCP AI Catalog](https://post-quantum-ready.nirholas.workers.dev/.well-known/ai-catalog.json)
-- [MCP server card](https://post-quantum-ready.nirholas.workers.dev/mcp/server-card)
-- [Well-known MCP server card](https://post-quantum-ready.nirholas.workers.dev/.well-known/mcp/server-card.json)
-- [MCP Registry manifest](https://post-quantum-ready.nirholas.workers.dev/server.json)
-- [Agent skills discovery index](https://post-quantum-ready.nirholas.workers.dev/.well-known/agent-skills/index.json)
-- [OpenAPI 3.1 specification](https://post-quantum-ready.nirholas.workers.dev/openapi.json)
-- [RFC 9727 API catalog](https://post-quantum-ready.nirholas.workers.dev/.well-known/api-catalog)
-- [XML sitemap](https://post-quantum-ready.nirholas.workers.dev/sitemap.xml)
+- [About](https://postquantumready.dev/about)
+- [Contact and bug reports](https://postquantumready.dev/contact)
+- [Privacy policy](https://postquantumready.dev/privacy)
+- [Pricing (free and open source)](https://postquantumready.dev/pricing.md)
+- [Agent instructions](https://postquantumready.dev/agents.md)
+- [Streamable HTTP MCP server](https://postquantumready.dev/mcp)
+- [MCP AI Catalog](https://postquantumready.dev/.well-known/ai-catalog.json)
+- [MCP server card](https://postquantumready.dev/mcp/server-card)
+- [Well-known MCP server card](https://postquantumready.dev/.well-known/mcp/server-card.json)
+- [MCP Registry manifest](https://postquantumready.dev/server.json)
+- [Agent skills discovery index](https://postquantumready.dev/.well-known/agent-skills/index.json)
+- [OpenAPI 3.1 specification](https://postquantumready.dev/openapi.json)
+- [RFC 9727 API catalog](https://postquantumready.dev/.well-known/api-catalog)
+- [XML sitemap](https://postquantumready.dev/sitemap.xml)
 
 ## Scoring summary (100 points)
 

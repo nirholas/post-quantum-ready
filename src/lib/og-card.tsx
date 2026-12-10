@@ -148,7 +148,7 @@ async function renderCard(
               color: "#666666",
             }}
           >
-            post-quantum-ready.nirholas.workers.dev
+            postquantumready.dev
           </div>
         </div>
 
@@ -575,7 +575,7 @@ export async function renderFallbackOgImage(
               color: "#666666",
             }}
           >
-            post-quantum-ready.nirholas.workers.dev
+            postquantumready.dev
           </div>
         </div>
 

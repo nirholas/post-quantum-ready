@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://post-quantum-ready.nirholas.workers.dev/sitemap.xml
+Sitemap: https://postquantumready.dev/sitemap.xml

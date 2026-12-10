@@ -1,6 +1,6 @@
 import type { SiteScoreReport } from "@/lib/scoring";
 
-export const DEFAULT_SITE_URL = "https://post-quantum-ready.nirholas.workers.dev";
+export const DEFAULT_SITE_URL = "https://postquantumready.dev";
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || DEFAULT_SITE_URL).replace(/\/+$/, "");
 export const REPO_URL = "https://github.com/nirholas/post-quantum-ready";
 export const UPSTREAM_REPO_URL = "https://github.com/rauchg/ismywebsitepostquantum";

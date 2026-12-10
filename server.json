@@ -4,7 +4,7 @@
   "title": "Post-Quantum Ready",
   "description": "Grade any website's post-quantum TLS (ML-KEM) and certificates, plus PQ migration deadlines.",
   "version": "1.1.0",
-  "websiteUrl": "https://post-quantum-ready.nirholas.workers.dev/",
+  "websiteUrl": "https://postquantumready.dev/",
   "repository": {
     "url": "https://github.com/nirholas/post-quantum-ready",
     "source": "github",
@@ -31,7 +31,7 @@
   "remotes": [
     {
       "type": "streamable-http",
-      "url": "https://post-quantum-ready.nirholas.workers.dev/mcp"
+      "url": "https://postquantumready.dev/mcp"
     }
   ]
 }

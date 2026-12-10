@@ -40,7 +40,7 @@ export function buildAiCatalog() {
     specVersion: "1.0",
     entries: [
       {
-        identifier: "urn:air:post-quantum-ready.nirholas.workers.dev:mcp:post-quantum-ready",
+        identifier: "urn:air:postquantumready.dev:mcp:post-quantum-ready",
         type: "application/mcp-server-card+json",
         url: `${SITE_URL}/mcp/server-card`,
       },
