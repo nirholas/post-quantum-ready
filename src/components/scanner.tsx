@@ -768,6 +768,8 @@ export function Scanner({
                 Tools:{" "}
                 <code className="font-mono text-[12px] text-[#171717]">check_domain</code>,{" "}
                 <code className="font-mono text-[12px] text-[#171717]">get_pq_deadlines</code>,{" "}
+                <code className="font-mono text-[12px] text-[#171717]">scan_repository</code>,{" "}
+                <code className="font-mono text-[12px] text-[#171717]">scan_source</code>,{" "}
                 <code className="font-mono text-[12px] text-[#171717]">get_scoring_methodology</code> and{" "}
                 <code className="font-mono text-[12px] text-[#171717]">get_developer_docs</code>.
               </p>
@@ -1372,6 +1374,9 @@ export function Scanner({
         >
           <Link href="/docs" className="transition hover:text-[#171717]">
             Docs &amp; MCP
+          </Link>
+          <Link href="/code" className="transition hover:text-[#171717]">
+            Code scanner
           </Link>
           <Link href="/methodology" className="transition hover:text-[#171717]">
             Methodology

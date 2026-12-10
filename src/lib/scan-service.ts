@@ -83,7 +83,8 @@ interface RateBucket {
 }
 
 const RATE_WINDOW_SECONDS = 60;
-const RATE_LIMIT_MAX = 60;
+const PUBLIC_RATE_LIMIT_MAX = 60;
+const REPO_RATE_LIMIT_MAX = 6;
 const rateBuckets = new Map<string, RateBucket>();
 
 export interface RateLimitResult {
@@ -136,7 +137,9 @@ export function getClientIp(request: NextRequest | Request): string {
   return "anonymous";
 }
 
-export function checkRateLimit(clientIp: string, scope: "mcp" | "api" | "web" | "badge"): RateLimitResult {
+export function checkRateLimit(clientIp: string, scope: "mcp" | "api" | "web" | "badge" | "repo"): RateLimitResult {
+  // A repository scan downloads and unpacks a whole tarball, so it gets a much smaller quota.
+  const RATE_LIMIT_MAX = scope === "repo" ? REPO_RATE_LIMIT_MAX : PUBLIC_RATE_LIMIT_MAX;
   const now = Date.now();
   const key = `${scope}:${clientIp}`;
 

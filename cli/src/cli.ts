@@ -11,6 +11,10 @@ import {
   SITE_URL,
 } from "@/lib/site-content";
 import { friendlyProbeError, normalizeDomain, probeWebsite } from "@/lib/tls-probe";
+import { ACTION_TEXT, CLASS_LABELS, formatCodeScanMarkdown, summarize, type CodeClass, type FileHit } from "@/lib/code-scan";
+import { scanDirectory } from "@/lib/code-scan-fs";
+import { parseRepo, scanGitHubRepo } from "@/lib/github-scan";
+import { existsSync, statSync } from "node:fs";
 
 /** Injected by cli/build.mjs from cli/package.json. */
 declare const __CLI_VERSION__: string;
@@ -44,6 +48,8 @@ audit its certificate chain. Probes run locally from your machine.
 
 Usage
   ${NPM_PACKAGE} <domain> [more domains...] [options]
+  ${NPM_PACKAGE} code [paths or github:owner/repo...] [--json|--markdown] [--strict]
+                              Scan source code for quantum-vulnerable crypto (default: .)
   ${NPM_PACKAGE} mcp          Start the stdio MCP server
   pq-ready <domain>           Short alias for the command above
 
@@ -54,12 +60,14 @@ Options
   --min-score <n>        Exit 1 if any domain scores below n (0-100)
   --timeout <ms>         Per-domain time limit in milliseconds (default ${DEFAULT_TIMEOUT_MS})
   --no-color             Disable colored output (NO_COLOR is also respected)
+  --strict               code: also exit 1 when only classical signatures are found
   -h, --help             Show this help
   -v, --version          Show the version
 
 Exit codes
   0  success (and every gate passed, if you set one)
-  1  a domain graded below --min-grade or scored below --min-score
+  1  a domain graded below --min-grade or scored below --min-score,
+     or code found crypto that needs fixing (--strict: any classical crypto)
   2  usage error
   3  every domain failed to probe
 
@@ -67,6 +75,8 @@ Examples
   npx ${NPM_PACKAGE} example.com
   npx ${NPM_PACKAGE} --min-grade A- api.example.com www.example.com
   npx ${NPM_PACKAGE} --json example.com | jq '.overallScore'
+  npx ${NPM_PACKAGE} code .
+  npx ${NPM_PACKAGE} code github:nirholas/post-quantum-ready
   claude mcp add ${NPM_PACKAGE} -- npx -y ${NPM_PACKAGE} mcp
 
 Site     ${SITE_URL}
@@ -417,6 +427,7 @@ async function main(argv: string[]): Promise<number> {
       "min-score": { type: "string" },
       timeout: { type: "string" },
       "no-color": { type: "boolean", default: false },
+      strict: { type: "boolean", default: false },
       help: { type: "boolean", short: "h", default: false },
       version: { type: "boolean", short: "v", default: false },
     },
@@ -443,6 +454,16 @@ async function main(argv: string[]): Promise<number> {
     throw new UsageError("Choose one of --json or --markdown, not both.");
   }
 
+  if (positionals[0] === "code") {
+    return runCode({
+      targets: positionals.length > 1 ? [...new Set(positionals.slice(1))] : ["."],
+      json: values.json,
+      markdown: values.markdown,
+      strict: values.strict,
+      color: colorEnabled(values["no-color"]),
+    });
+  }
+
   return runScan({
     domains: [...new Set(positionals)],
     json: values.json,
@@ -452,6 +473,52 @@ async function main(argv: string[]): Promise<number> {
     timeoutMs: values.timeout !== undefined ? parseTimeout(values.timeout) : DEFAULT_TIMEOUT_MS,
     color: colorEnabled(values["no-color"]),
   });
+}
+
+const CODE_CLASS_ORDER: CodeClass[] = ["kex", "tls", "runtime", "sym", "sig", "chain"];
+
+async function runCode(argv: { targets: string[]; json: boolean; markdown: boolean; strict: boolean; color: boolean }): Promise<number> {
+  const c = makeColors(argv.color);
+  const results: { target: string; files: number; hits: FileHit[]; truncated: boolean }[] = [];
+  for (const target of argv.targets) {
+    const remote = target.startsWith("github:") || (/^https?:\/\/(www\.)?github\.com\//i.test(target));
+    if (remote || (!existsSync(target) && parseRepo(target))) {
+      const [repo, ref] = target.replace(/^github:/, "").split("#");
+      if (!remote) log(`${target} is not a local path; scanning github.com/${target}`);
+      const r = await scanGitHubRepo(repo, ref);
+      results.push({ target: `github:${r.repo}@${r.ref}`, files: r.files, hits: r.hits, truncated: r.truncated });
+      continue;
+    }
+    if (!existsSync(target) || !statSync(target).isDirectory()) throw new UsageError(`${target} is not a directory or a GitHub repository.`);
+    const r = scanDirectory(target);
+    results.push({ target, files: r.files, hits: r.hits, truncated: false });
+  }
+
+  const all = results.flatMap((r) => r.hits);
+  const { action, counts } = summarize(all);
+  if (argv.json) {
+    const out = results.map((r) => ({ target: r.target, files: r.files, truncated: r.truncated, ...summarize(r.hits), hits: r.hits }));
+    process.stdout.write(`${JSON.stringify(out.length === 1 ? out[0] : out, null, 2)}\n`);
+  } else if (argv.markdown) {
+    process.stdout.write(`${results.map((r) => formatCodeScanMarkdown(r.target, r, 50)).join("\n\n")}\n`);
+  } else {
+    for (const r of results) {
+      const live = r.hits.filter((h) => !h.allowed);
+      process.stdout.write(`\n${c.bold(r.target)}  ${c.dim(`${r.files} files scanned${r.truncated ? ", partial" : ""}`)}\n`);
+      for (const cls of CODE_CLASS_ORDER) {
+        const hits = live.filter((h) => h.cls === cls);
+        if (!hits.length) continue;
+        const color = cls === "sig" || cls === "chain" ? c.yellow : c.red;
+        process.stdout.write(`\n  ${color(CLASS_LABELS[cls])} ${c.dim(`(${hits.length})`)}\n`);
+        for (const h of hits) process.stdout.write(`    ${c.cyan(`${h.file}:${h.line}`)}  ${h.note}\n      ${c.dim(h.text)}\n`);
+      }
+    }
+    const verdict = action === "fix" ? c.red : action === "none" ? c.green : c.yellow;
+    process.stdout.write(`\n${verdict(c.bold(`Verdict: ${action}`))}  ${ACTION_TEXT[action]}\n`);
+    if (counts.allowed) process.stdout.write(c.dim(`${counts.allowed} finding(s) marked pq-allow were excluded.\n`));
+  }
+  if (action === "fix" || (argv.strict && action !== "none")) return EXIT_GATE_FAILED;
+  return EXIT_OK;
 }
 
 function exitAfterFlush(code: number): void {

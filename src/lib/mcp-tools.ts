@@ -11,6 +11,8 @@ import {
   METHODOLOGY_MARKDOWN,
   SITE_URL,
 } from "@/lib/site-content";
+import { formatCodeScanMarkdown, isScannablePath, scanText, summarize, type FileHit } from "@/lib/code-scan";
+import { scanGitHubRepo } from "@/lib/github-scan";
 
 const pillarCheckSchema = z.object({
   label: z.string(),
@@ -166,7 +168,7 @@ export interface PostQuantumToolDeps {
 }
 
 export const MCP_INSTRUCTIONS =
-"Use check_domain to run a live post-quantum TLS 1.3 handshake probe (X25519MLKEM768) and X.509 certificate chain audit for any public website. Use get_pq_deadlines for dated browser, CA and government post-quantum deadlines with sources. Use get_scoring_methodology to explain the 100-point rubric and Chrome and Apple March 15, 2027 ECDSA P-256 CA distrust rules, and get_developer_docs for API, MCP, and rate-limit documentation. All tools are public and read-only.";
+"Use check_domain to run a live post-quantum TLS 1.3 handshake probe (X25519MLKEM768) and X.509 certificate chain audit for any public website. Use get_pq_deadlines for dated browser, CA and government post-quantum deadlines with sources. Use scan_repository to scan a public GitHub repository's source for quantum-vulnerable cryptography, or scan_source for files you pass in. Use get_scoring_methodology to explain the 100-point rubric and Chrome and Apple March 15, 2027 ECDSA P-256 CA distrust rules, and get_developer_docs for API, MCP, and rate-limit documentation. All tools are public and read-only.";
 
 function describeScanError(err: unknown): string {
   if (err && typeof err === "object" && "resolution" in err && err instanceof Error) {
@@ -478,6 +480,59 @@ export function registerPostQuantumTools(server: McpServer, deps: PostQuantumToo
               })
               .join("\n");
       return { content: [{ type: "text", text }], structuredContent: structured };
+    }
+  );
+
+  server.registerTool(
+    "scan_repository",
+    {
+      title: "Scan a GitHub repository's code for quantum-vulnerable crypto",
+      description:
+        "Download a public GitHub repository and scan its source and config for cryptography that quantum computers break: classical key exchange and public-key encryption (ECDH, X25519, NaCl and libsodium boxes, RSA-OAEP, elliptic-curve integrated encryption), TLS settings that block ML-KEM, runtimes whose TLS cannot negotiate ML-KEM (old Node, Go, Debian), weak symmetric crypto, classical signatures and blockchain keys. Returns a verdict (fix, plan, chain-only, none) and file:line findings.",
+      inputSchema: z.object({
+        repo: z.string().min(3).max(200).describe("owner/name or a github.com URL, e.g. nirholas/post-quantum-ready"),
+        ref: z.string().max(200).optional().describe("Branch, tag or commit. Defaults to the default branch."),
+      }),
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    },
+    async ({ repo, ref }) => {
+      try {
+        const r = await scanGitHubRepo(repo, ref);
+        const text = formatCodeScanMarkdown(`${r.repo}@${r.ref}`, r);
+        return { content: [{ type: "text", text }], structuredContent: { ...r, hits: r.hits.slice(0, 500) } };
+      } catch (err) {
+        return { isError: true, content: [{ type: "text", text: describeScanError(err) }] };
+      }
+    }
+  );
+
+  server.registerTool(
+    "scan_source",
+    {
+      title: "Scan source files for quantum-vulnerable crypto",
+      description:
+        "Scan source or config files you already have (pass path and content) for quantum-vulnerable cryptography with the same rules as scan_repository. Use for private code: nothing is stored.",
+      inputSchema: z.object({
+        files: z
+          .array(z.object({ path: z.string().min(1).max(500), content: z.string().max(1_000_000) }))
+          .min(1)
+          .max(200)
+          .describe("Files with repo-relative paths, e.g. src/crypto.ts or Dockerfile"),
+      }),
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    async ({ files }) => {
+      const hits: FileHit[] = [];
+      let scanned = 0;
+      for (const f of files) {
+        const path = f.path.replace(/\\/g, "/").replace(/^\.?\//, "");
+        if (!isScannablePath(path)) continue;
+        scanned++;
+        for (const h of scanText(path, f.content)) hits.push({ file: path, ...h });
+      }
+      const { action, counts } = summarize(hits);
+      const text = formatCodeScanMarkdown(`${files.length} file(s)`, { files: scanned, hits });
+      return { content: [{ type: "text", text }], structuredContent: { files: scanned, action, counts, hits } };
     }
   );
 

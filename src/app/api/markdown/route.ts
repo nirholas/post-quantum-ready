@@ -3,6 +3,7 @@ import { NextRequest } from "next/server";
 import { getCachedReport } from "@/lib/scan-cache";
 import {
   ABOUT_MARKDOWN,
+  CODE_MARKDOWN,
   CONTACT_MARKDOWN,
   DOCS_MARKDOWN,
   formatReportMarkdown,
@@ -25,6 +26,7 @@ const STATIC_PAGES: Record<string, string> = {
   "/": HOME_MARKDOWN,
   "/docs": DOCS_MARKDOWN,
   "/methodology": METHODOLOGY_MARKDOWN,
+  "/code": CODE_MARKDOWN,
   "/research": researchMarkdown(),
   "/about": ABOUT_MARKDOWN,
   "/contact": CONTACT_MARKDOWN,

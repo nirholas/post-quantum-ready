@@ -268,6 +268,27 @@ The TLS probe resolves DNS once per check, blocks private, loopback, link-local,
 This service is strictly public and read-only. There are no user accounts, write APIs, webhooks, OAuth scopes, pagination cursors, or paid plans. See \`${SITE_URL}/pricing.md\`.
 `;
 
+export const CODE_MARKDOWN = `# Post-quantum code scanner
+
+Scan a public GitHub repository, a local folder or files you pass in for cryptography that quantum computers break. Free, nothing stored.
+
+- Web: ${DEFAULT_SITE_URL}/code?repo=owner/name
+- API: \`GET ${DEFAULT_SITE_URL}/api/v1/scan-repo?repo=owner/name[&ref=branch]\` (6 per minute, cached 10 minutes)
+- CLI: \`npx post-quantum-ready code .\` or \`npx post-quantum-ready code github:owner/name\` (exit 1 when fixes are needed; \`--strict\` also fails on classical signatures)
+- MCP: \`scan_repository\` ({repo, ref?}) and \`scan_source\` ({files:[{path, content}]}) on ${DEFAULT_SITE_URL}/mcp
+
+## Verdicts
+
+- **fix**: classical key exchange or public-key encryption (ECDH, X25519, NaCl and libsodium boxes, RSA-OAEP, ECIES), TLS settings that block ML-KEM, runtimes without ML-KEM (Node images before 22.20 and 24.5, Go before 1.24, distro OpenSSL 3.0), or weak symmetric crypto (AES-128, DES, RC4, HMAC over MD5 or SHA-1). Recorded traffic and ciphertext can be decrypted later.
+- **plan**: only classical signatures (ECDSA, Ed25519, RSA signing). Not harvestable; move to ML-DSA on your schedule.
+- **chain-only**: only blockchain wallet keys, which change only through a protocol upgrade.
+- **none**: no classical public-key cryptography found.
+
+## Exceptions
+
+Add \`pq-allow: <reason>\` on a line, or \`pq-allow-file: <reason>\` in the first five lines of a file. Allowed findings are reported but never set the verdict.
+`;
+
 export const ABOUT_MARKDOWN = `# About Post-Quantum Ready
 
 Post-Quantum Ready is an open-source, MIT-licensed network diagnostic tool built to make post-quantum TLS adoption easy to measure and verify for any public website.

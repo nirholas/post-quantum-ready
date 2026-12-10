@@ -1,3 +1,4 @@
+// pq-allow-file: a TLS probe has to offer classical groups to test how servers answer.
 import crypto from "node:crypto";
 import dns from "node:dns/promises";
 import https from "node:https";

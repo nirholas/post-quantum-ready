@@ -13,6 +13,13 @@ Grades any public domain from A+ to F on post-quantum TLS (hybrid ML-KEM key exc
 2. **Shell available?** Run `npx -y post-quantum-ready example.com --json`. Several domains: list them. Markdown for a PR: `--markdown`.
 3. **HTTP only?** `GET https://postquantumready.dev/api/v1/check?domain=example.com` returns the same JSON report.
 
+## Scanning code, not just the site
+
+- Local repo: `npx -y post-quantum-ready code .` (exit 1 when fixes are needed, `--json` for machine output, `--strict` to fail on classical signatures too).
+- Public GitHub repo: MCP `scan_repository` with `{ "repo": "owner/name" }`, or `GET https://postquantumready.dev/api/v1/scan-repo?repo=owner/name`.
+- Files you already have open: MCP `scan_source` with `{ "files": [{ "path": "src/crypto.ts", "content": "..." }] }`.
+- Verdict `fix` means classical key exchange, a TLS setting, an old runtime or weak symmetric crypto: fix first, since recorded data can be decrypted later. `plan` means classical signatures only. Mark deliberate exceptions with `pq-allow: <reason>` on the line.
+
 ## Reading the report
 
 - `grade` and `overallScore` (0 to 100): traffic 60 points (key exchange 45, protocol 15), certificates 40 (algorithm 28, lifetime 12).

@@ -65,6 +65,9 @@ Works in Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, Gemini CLI, Cod
 | `get_scoring_methodology` | The exact scoring rubric |
 | `get_developer_docs` | API and integration docs |
 
+| `scan_repository` | Scan a public GitHub repo's source and config for quantum-vulnerable crypto, with file and line |
+| `scan_source` | The same scan over files you pass in (private code, nothing stored) |
+
 Prompt: `audit_post_quantum_readiness` audits a list of domains end to end.
 
 **Claude Code plugin** (MCP tools plus the audit skill):
@@ -76,7 +79,16 @@ Prompt: `audit_post_quantum_readiness` audits a list of domains end to end.
 **ChatGPT (custom GPT Actions):** import `https://postquantumready.dev/openapi.json`, no auth.
 **Agent skill:** [`skills/post-quantum-ready/SKILL.md`](skills/post-quantum-ready/SKILL.md) works in any agent that reads skills.
 
-### 4. README badge
+### 4. Scan your code
+Your TLS grade covers the wire. The code scanner covers what you ship: classical key exchange (ECDH, X25519, NaCl and libsodium boxes, RSA-OAEP, ECIES), TLS settings that block ML-KEM, runtimes without ML-KEM (old Node, Go, Debian images), weak symmetric crypto and classical signatures, in JS, TS, Python, Go, Rust, Dockerfiles and server configs.
+```bash
+npx post-quantum-ready code .                                   # local folder, exit 1 when fixes are needed
+npx post-quantum-ready code github:owner/repo --markdown        # any public repo
+curl "https://postquantumready.dev/api/v1/scan-repo?repo=owner/repo"
+```
+Or paste a repo at [postquantumready.dev/code](https://postquantumready.dev/code). Mark a deliberate exception with `pq-allow: <reason>` on the line, or `pq-allow-file: <reason>` near the top of a file.
+
+### 5. README badge
 ```markdown
 [![post-quantum](https://postquantumready.dev/api/v1/badge?domain=yourdomain.com)](https://postquantumready.dev/yourdomain.com)
 ```
@@ -88,7 +100,7 @@ Embed a live report card in any page:
 ```
 Every report page also has one-click sharing (X, LinkedIn, Bluesky, Reddit, Hacker News), a downloadable social card PNG (`/og/yourdomain.com`) and copy-ready badge and embed snippets.
 
-### 5. REST API
+### 6. REST API
 ```bash
 curl "https://postquantumready.dev/api/v1/check?domain=cloudflare.com"
 curl "https://postquantumready.dev/api/v1/research?scope=upcoming"
@@ -136,6 +148,7 @@ Production runs as a container (Node 24, OpenSSL 3.5) behind a Cloudflare Worker
 | `src/lib/tls-probe.ts` | Raw TLS 1.3 ClientHello builder and handshake probes (hybrid, PQ preference, CNSA 2.0) |
 | `src/lib/dns-probe.ts` | DNSSEC and CAA over DNS-over-HTTPS |
 | `src/lib/scoring.ts` | The rubric |
+| `src/lib/code-scan.ts` | Source-code rules for quantum-vulnerable crypto (`github-scan.ts` fetches repos, `code-scan-fs.ts` walks folders) |
 | `src/lib/mcp-tools.ts` | MCP tools shared by the remote and stdio servers |
 | `src/data/pq-research.json` | Sourced post-quantum deadline timeline |
 | `cli/` | The `post-quantum-ready` npm package (CLI + stdio MCP) |

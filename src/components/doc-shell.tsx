@@ -22,6 +22,9 @@ export function DocShell({ title, subtitle, children }: DocShellProps) {
           <Link href="/docs" className="transition hover:text-[#171717]">
             Docs &amp; MCP
           </Link>
+          <Link href="/code" className="transition hover:text-[#171717]">
+            Code scanner
+          </Link>
           <Link href="/methodology" className="transition hover:text-[#171717]">
             Methodology
           </Link>
@@ -60,7 +63,10 @@ export function DocShell({ title, subtitle, children }: DocShellProps) {
             <Link href="/docs" className="transition hover:text-[#171717]">
               Docs &amp; MCP
             </Link>
-            <Link href="/methodology" className="transition hover:text-[#171717]">
+            <Link href="/code" className="transition hover:text-[#171717]">
+            Code scanner
+          </Link>
+          <Link href="/methodology" className="transition hover:text-[#171717]">
               Methodology
             </Link>
             <Link href="/research" className="transition hover:text-[#171717]">

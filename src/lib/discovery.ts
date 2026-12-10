@@ -230,6 +230,64 @@ export function buildOpenApiSpec() {
       },
     ],
     paths: {
+      "/api/v1/scan-repo": {
+        get: {
+          operationId: "scanRepositoryPostQuantumV1",
+          summary: "Scan a public GitHub repository for quantum-vulnerable cryptography",
+          description:
+            "Downloads a public GitHub repository and scans its source and config for classical key exchange and public-key encryption, TLS settings that block ML-KEM, runtimes without ML-KEM, weak symmetric crypto, classical signatures and blockchain keys. Returns a verdict (fix, plan, chain-only, none) with file and line findings. Cached 10 minutes; limited to 6 scans per minute per client.",
+          tags: ["Checks"],
+          security: [],
+          parameters: [
+            { in: "query", name: "repo", required: true, description: "owner/name or a github.com URL.", schema: { type: "string", minLength: 3, maxLength: 200 }, example: "nirholas/post-quantum-ready" },
+            { in: "query", name: "ref", required: false, description: "Branch, tag or commit. Defaults to the default branch.", schema: { type: "string", maxLength: 200 } },
+          ],
+          responses: {
+            "200": {
+              description: "Code scan report",
+              headers: rateLimitHeaders,
+              content: {
+                "application/json": {
+                  schema: {
+                    type: "object",
+                    required: ["repo", "ref", "scannedAt", "files", "action", "counts", "hits", "truncated"],
+                    properties: {
+                      repo: { type: "string" },
+                      ref: { type: "string" },
+                      scannedAt: { type: "string", format: "date-time" },
+                      files: { type: "integer" },
+                      action: { type: "string", enum: ["fix", "plan", "chain-only", "none"] },
+                      counts: { type: "object", additionalProperties: { type: "integer" } },
+                      truncated: { type: "boolean" },
+                      hits: {
+                        type: "array",
+                        items: {
+                          type: "object",
+                          properties: {
+                            file: { type: "string" },
+                            line: { type: "integer" },
+                            rule: { type: "string" },
+                            cls: { type: "string", enum: ["kex", "tls", "runtime", "sym", "sig", "chain"] },
+                            note: { type: "string" },
+                            text: { type: "string" },
+                            allowed: { type: "boolean" },
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+            "400": { description: "Missing or invalid repo or ref", headers: rateLimitHeaders, content: { "application/problem+json": { schema: { $ref: "#/components/schemas/ProblemDetails" } } } },
+            "404": { description: "Repository not found or private", headers: rateLimitHeaders, content: { "application/problem+json": { schema: { $ref: "#/components/schemas/ProblemDetails" } } } },
+            "413": { description: "Repository too large to scan online", headers: rateLimitHeaders, content: { "application/problem+json": { schema: { $ref: "#/components/schemas/ProblemDetails" } } } },
+            "429": { description: "Rate limit exceeded", headers: { "Retry-After": { schema: { type: "integer" } }, ...rateLimitHeaders }, content: { "application/problem+json": { schema: { $ref: "#/components/schemas/ProblemDetails" } } } },
+            "502": { description: "GitHub download failed", headers: rateLimitHeaders, content: { "application/problem+json": { schema: { $ref: "#/components/schemas/ProblemDetails" } } } },
+            "503": { description: "Scanner busy", headers: rateLimitHeaders, content: { "application/problem+json": { schema: { $ref: "#/components/schemas/ProblemDetails" } } } },
+          },
+        },
+      },
       "/api/v1/check": {
         get: {
           operationId: "checkDomainPostQuantumV1",
