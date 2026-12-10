@@ -1,0 +1,27 @@
+// Edge Worker routing: the canonical-host redirects run before any request reaches the origin.
+import { describe, expect, it } from "vitest";
+// @ts-expect-error plain JS Worker module without type declarations
+import worker from "../worker/src/index.js";
+
+const env = { CANONICAL_HOST: "postquantumready.dev", ORIGIN_URL: "https://origin.invalid", ORIGIN_SHARED_SECRET: "s" };
+const run = (url: string, method = "GET") => worker.fetch(new Request(url, { method, body: method === "POST" ? "{}" : undefined }), env) as Promise<Response>;
+
+describe("edge worker redirects", () => {
+  it("sends www to the apex with path and query intact", async () => {
+    const res = await run("https://www.postquantumready.dev/three.ws?x=1");
+    expect(res.status).toBe(301);
+    expect(res.headers.get("location")).toBe("https://postquantumready.dev/three.ws?x=1");
+  });
+  it("keeps the method and body for writes to www (308), API and MCP included", async () => {
+    const res = await run("https://www.postquantumready.dev/mcp", "POST");
+    expect(res.status).toBe(308);
+    expect(res.headers.get("location")).toBe("https://postquantumready.dev/mcp");
+  });
+  it("redirects workers.dev page views but not its API, MCP or .well-known paths", async () => {
+    const page = await run("https://post-quantum-ready.nirholas.workers.dev/methodology");
+    expect(page.status).toBe(301);
+    expect(page.headers.get("location")).toBe("https://postquantumready.dev/methodology");
+    const api = await run("https://post-quantum-ready.nirholas.workers.dev/api/v1/check?domain=x.dev");
+    expect(api.status).not.toBe(301);
+  });
+});

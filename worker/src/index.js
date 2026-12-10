@@ -14,6 +14,11 @@ export default {
    */
   async fetch(request, env) {
     const incoming = new URL(request.url);
+    // www is an alias of the apex: send every request there, keeping method and body (308) for writes.
+    if (env.CANONICAL_HOST && incoming.hostname === `www.${env.CANONICAL_HOST}`) {
+      const status = request.method === "GET" || request.method === "HEAD" ? 301 : 308;
+      return Response.redirect(`https://${env.CANONICAL_HOST}${incoming.pathname}${incoming.search}`, status);
+    }
     // Send page views on the old workers.dev address to the canonical domain. API, MCP and
     // .well-known calls are proxied as before so existing clients and POST bodies keep working.
     if (
