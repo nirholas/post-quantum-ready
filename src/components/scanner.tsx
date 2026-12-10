@@ -7,18 +7,18 @@ import type { PillarStatus, SiteScoreReport } from "@/lib/scoring";
 import { MCP_URL, UPSTREAM_REPO_URL } from "@/lib/site-content";
 import { ProviderMark } from "@/components/provider-logo";
 
-type McpAgentId = "fx" | "claude-code" | "codex" | "cursor" | "url";
+type McpAgentId = "npx" | "claude-code" | "codex" | "cursor" | "url";
 
 const MCP_AGENTS: { id: McpAgentId; label: string; snippet: string; multiline?: boolean }[] = [
-  {
-    id: "fx",
-    label: "fx",
-    snippet: `fx mcp add post-quantum-ready ${MCP_URL}`,
-  },
   {
     id: "claude-code",
     label: "Claude Code",
     snippet: `claude mcp add --transport http post-quantum-ready ${MCP_URL}`,
+  },
+  {
+    id: "npx",
+    label: "Local (npx)",
+    snippet: "npx -y post-quantum-ready mcp",
   },
   {
     id: "codex",
@@ -84,8 +84,8 @@ function SourceLink({ href, children }: { href: string; children: string }) {
 }
 
 const PRESET_DOMAINS = [
-  "vercel.com",
-  "rauch.com",
+  "three.ws",
+  "github.com",
   "amazon.com",
   "apple.com",
   "cloudflare.com",
@@ -321,7 +321,7 @@ export function Scanner({
   const [error, setError] = useState<string | null>(null);
   const [report, setReport] = useState<SiteScoreReport | null>(initialReport);
   const [copied, setCopied] = useState(false);
-  const [mcpAgent, setMcpAgent] = useState<McpAgentId>("fx");
+  const [mcpAgent, setMcpAgent] = useState<McpAgentId>("claude-code");
   const [copiedMcp, setCopiedMcp] = useState(false);
   const [showWatermark, setShowWatermark] = useState(false);
   const [showMaxTooltip, setShowMaxTooltip] = useState(false);
@@ -762,20 +762,12 @@ export function Scanner({
                 </div>
               </div>
               <p className="mt-2.5 text-[13px] leading-[1.6] text-[#666666]">
-                Check any domain directly from{" "}
-                <a
-                  href="https://fx.sh"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="font-mono text-[12px] text-[#171717] underline decoration-[#d4d4d4] underline-offset-2 transition hover:decoration-[#171717]"
-                >
-                  fx
-                </a>
-                , Claude Code, Codex, Cursor, or any Streamable HTTP MCP client. Public, read-only,
-                no API key required. Exposes{" "}
+                Check any domain from Claude Code, Codex, Cursor, VS Code, Gemini CLI or any MCP
+                client, remote over Streamable HTTP or local with npx. Public, read-only, no API key.
+                Tools:{" "}
                 <code className="font-mono text-[12px] text-[#171717]">check_domain</code>,{" "}
-                <code className="font-mono text-[12px] text-[#171717]">get_scoring_methodology</code>,
-                and{" "}
+                <code className="font-mono text-[12px] text-[#171717]">get_pq_deadlines</code>,{" "}
+                <code className="font-mono text-[12px] text-[#171717]">get_scoring_methodology</code> and{" "}
                 <code className="font-mono text-[12px] text-[#171717]">get_developer_docs</code>.
               </p>
 
@@ -1380,6 +1372,9 @@ export function Scanner({
           </Link>
           <Link href="/methodology" className="transition hover:text-[#171717]">
             Methodology
+          </Link>
+          <Link href="/research" className="transition hover:text-[#171717]">
+            Deadlines
           </Link>
           <Link href="/about" className="transition hover:text-[#171717]">
             About

@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/site-content";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const lastModified = new Date("2026-12-04T00:00:00.000Z");
+  const lastModified = new Date("2026-12-10T00:00:00.000Z");
 
   return [
     {
@@ -21,6 +21,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${SITE_URL}/methodology`,
       lastModified,
       changeFrequency: "weekly",
+      priority: 0.9,
+    },
+    {
+      url: `${SITE_URL}/research`,
+      lastModified,
+      changeFrequency: "daily",
       priority: 0.9,
     },
     {

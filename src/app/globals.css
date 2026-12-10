@@ -41,3 +41,16 @@ select {
     font-size: 16px !important;
   }
 }
+
+/* 3D lattice hero: fades out toward the bottom and dims behind the headline so text stays crisp. */
+.lattice-hero {
+  -webkit-mask-image:
+    linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%),
+    radial-gradient(ellipse 46% 30% at 50% 22%, rgba(0, 0, 0, 0.25) 0%, #000 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%),
+    radial-gradient(ellipse 46% 30% at 50% 22%, rgba(0, 0, 0, 0.25) 0%, #000 100%);
+  mask-composite: intersect;
+  background: radial-gradient(ellipse 60% 45% at 50% 0%, rgba(16, 185, 129, 0.09), transparent 70%);
+}

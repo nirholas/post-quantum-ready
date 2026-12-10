@@ -1,3 +1,4 @@
+import { researchMarkdown } from "@/lib/research";
 import { NextRequest } from "next/server";
 import { getCachedReport } from "@/lib/scan-cache";
 import {
@@ -24,6 +25,7 @@ const STATIC_PAGES: Record<string, string> = {
   "/": HOME_MARKDOWN,
   "/docs": DOCS_MARKDOWN,
   "/methodology": METHODOLOGY_MARKDOWN,
+  "/research": researchMarkdown(),
   "/about": ABOUT_MARKDOWN,
   "/contact": CONTACT_MARKDOWN,
   "/privacy": PRIVACY_MARKDOWN,

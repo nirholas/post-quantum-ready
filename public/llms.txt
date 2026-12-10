@@ -20,7 +20,7 @@ Best-fit agent tasks:
 How to call it:
 - Preferred for MCP clients: connect via Streamable HTTP (no credentials) to `https://post-quantum-ready.nirholas.workers.dev/mcp` and call `check_domain` with `{"domain": "example.com"}`. Use `get_scoring_methodology` for the rubric and `get_developer_docs` for integration details.
 - Preferred for scripts and curl: call `GET https://post-quantum-ready.nirholas.workers.dev/api/v1/check?domain=example.com`.
-- Token-light page reading: send `Accept: text/markdown` to any public page (`/`, `/docs`, `/methodology`, `/about`, `/contact`, `/privacy`).
+- Token-light page reading: send `Accept: text/markdown` to any public page (`/`, `/docs`, `/methodology`, `/research`, `/about`, `/contact`, `/privacy`).
 
 Do not use this service to probe private/internal hosts, localhost, or raw IP addresses (all are blocked by SSRF protection), and do not treat a score as a formal compliance certification.
 
@@ -29,6 +29,9 @@ Do not use this service to probe private/internal hosts, localhost, or raw IP ad
 - [Web app and live scanner](https://post-quantum-ready.nirholas.workers.dev/)
 - [Developer docs (MCP and REST API)](https://post-quantum-ready.nirholas.workers.dev/docs)
 - [100-point scoring methodology](https://post-quantum-ready.nirholas.workers.dev/methodology)
+- [Post-quantum deadlines and standards timeline](https://post-quantum-ready.nirholas.workers.dev/research) (JSON: /api/v1/research, MCP tool: get_pq_deadlines)
+- [npm CLI and stdio MCP server](https://www.npmjs.com/package/post-quantum-ready): `npx post-quantum-ready example.com`, `npx -y post-quantum-ready mcp`
+- [Source code (MIT)](https://github.com/nirholas/post-quantum-ready)
 - [About](https://post-quantum-ready.nirholas.workers.dev/about)
 - [Contact and bug reports](https://post-quantum-ready.nirholas.workers.dev/contact)
 - [Privacy policy](https://post-quantum-ready.nirholas.workers.dev/privacy)

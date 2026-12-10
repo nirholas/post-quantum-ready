@@ -1,3 +1,4 @@
+import { LatticeHero } from "@/components/lattice-hero";
 import { Scanner } from "@/components/scanner";
 
 export const dynamic = "force-static";
@@ -6,7 +7,8 @@ const DESKTOP_AUTOFOCUS_SCRIPT = `(function(){try{if(!window.location.hash&&wind
 
 export default function HomePage() {
   return (
-    <main>
+    <main className="relative isolate">
+      <LatticeHero />
       <Scanner />
       <script dangerouslySetInnerHTML={{ __html: DESKTOP_AUTOFOCUS_SCRIPT }} />
     </main>
