@@ -113,7 +113,7 @@ export const RULES: Rule[] = [
   { id: 'runtime.debian-old', cls: 'runtime', re: /^\s*FROM\s+(?:--platform=\S+\s+)?\S*[:-](bookworm|bullseye|buster|noble|jammy|focal|bionic)\b\S*/im, files: /(^|\/)(Dockerfile[^/]*|[^/]*\.dockerfile)$/i, note: 'base image distro ships OpenSSL 3.0 or older (no ML-KEM)', check: (_m: RegExpMatchArray, line: string) => !/\bnode:\d/.test(line) && !playwrightBundlesMlkem(line) },
 
   // ── sym: below the 256-bit level, or broken ───────────────────────────────
-  { id: 'sym.aes128', cls: 'sym', re: /['"`]aes-?128-(gcm|cbc|ctr|cfb|ofb|ecb|ccm)['"`]|\bAES_128_|\bAES128GCM\b|length\s*:\s*128\s*[,}][^\n]*AES|AES[^\n]*length\s*:\s*128\b|algorithms\.AES128|\baes128gcm\b/i, note: 'AES-128 keeps 64-bit security against Grover; use AES-256' },
+  { id: 'sym.aes128', cls: 'sym', re: /['"`]aes-?128-(gcm|cbc|ctr|cfb|ofb|ecb|ccm)['"`]|\bAES_128_|\bAES128GCM\b|\blength\s*:\s*128\s*[,}][^\n]*AES|AES[^\n]*\blength\s*:\s*128\b|algorithms\.AES128|\baes128gcm\b/i, note: 'AES-128 keeps 64-bit security against Grover; use AES-256' },
   // Cipher names are matched lower-case and without the bare two-letter
   // aliases ('bf', 'des'), which collide with country codes and other data.
   { id: 'sym.broken-cipher', cls: 'sym', re: /['"`](des-ede3?|des-ede3?-cbc|des-cbc|des-ecb|rc4|rc4-40|rc2-cbc|bf-cbc|bf-ecb|blowfish)['"`]|\bcreateCipher\s*\(|\bcreateDecipher\s*\(/, note: 'DES / RC4 / Blowfish, or createCipher (no IV, MD5 key derivation)' },

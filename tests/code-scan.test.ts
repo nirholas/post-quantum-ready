@@ -127,6 +127,11 @@ describe('runtime rules', () => {
 describe('sym, sig and chain rules', () => {
 	it('flags AES-128 and broken ciphers, not AES-256', () => {
 		expect(rules('a.js', "crypto.createCipheriv('aes-128-gcm', key, iv)")).toContain('sym.aes128');
+		expect(rules('a.ts', "subtle.generateKey({ name: 'AES-GCM', length: 128 }, true, ['encrypt'])")).toContain('sym.aes128');
+	});
+	it('does not read the AES-GCM tag length as a 128-bit key', () => {
+		expect(rules('a.ts', "subtle.encrypt({ name: 'AES-GCM', iv, tagLength: 128 }, key, data)")).not.toContain('sym.aes128');
+		expect(rules('a.ts', "subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']); // tagLength: 128")).not.toContain('sym.aes128');
 		expect(rules('a.js', "crypto.createCipheriv('aes-256-gcm', key, iv)")).toEqual([]);
 		expect(rules('a.js', "crypto.createCipher('aes192', pw)")).toContain('sym.broken-cipher');
 		expect(rules('a.js', "crypto.createCipheriv('des-ede3-cbc', key, iv)")).toContain('sym.broken-cipher');
