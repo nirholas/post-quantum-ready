@@ -1,0 +1,10 @@
+node_modules
+.next
+out
+.git
+cli/node_modules
+cli/dist
+worker
+*.log
+.env
+.env*

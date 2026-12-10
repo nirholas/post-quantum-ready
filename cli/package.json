@@ -1,0 +1,56 @@
+{
+  "name": "post-quantum-ready",
+  "version": "1.1.0",
+  "description": "Post-quantum TLS scanner and MCP server. Check any website for ML-KEM (X25519MLKEM768) key exchange, audit its X.509 certificate chain, and grade it against CNSA 2.0 from your terminal, CI, or an AI agent.",
+  "type": "module",
+  "bin": {
+    "post-quantum-ready": "dist/cli.mjs",
+    "pq-ready": "dist/cli.mjs"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "mcpName": "io.github.nirholas/post-quantum-ready",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nirholas/post-quantum-ready.git",
+    "directory": "cli"
+  },
+  "homepage": "https://post-quantum-ready.nirholas.workers.dev",
+  "bugs": {
+    "url": "https://github.com/nirholas/post-quantum-ready/issues"
+  },
+  "license": "MIT",
+  "author": "nirholas (nichxbt) (https://github.com/nirholas)",
+  "keywords": [
+    "post-quantum",
+    "pqc",
+    "ml-kem",
+    "mlkem",
+    "kyber",
+    "x25519mlkem768",
+    "tls",
+    "tls13",
+    "x509",
+    "certificate",
+    "cnsa-2.0",
+    "quantum-safe",
+    "security-scanner",
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "ai-agent",
+    "cli",
+    "devsecops",
+    "ci"
+  ],
+  "scripts": {
+    "build": "node build.mjs",
+    "prepublishOnly": "node build.mjs"
+  }
+}

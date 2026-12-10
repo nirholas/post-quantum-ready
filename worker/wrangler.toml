@@ -1,0 +1,10 @@
+name = "post-quantum-ready"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[vars]
+ORIGIN_URL = "https://post-quantum-ready-93741856042.us-central1.run.app"
+
+[observability]
+enabled = true

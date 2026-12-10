@@ -1,0 +1,67 @@
+// Edge front for Post-Quantum Ready.
+//
+// Workers cannot open raw TCP sockets to Cloudflare-hosted IPs, and the scanner must handshake
+// with any public site (many sit behind Cloudflare). So the app runs on a container origin and
+// this Worker is the public front door: it forwards every request unchanged, proves itself to the
+// origin with a shared secret, and passes the real client IP for per-client rate limiting.
+
+const HOP_BY_HOP = ["connection", "keep-alive", "proxy-connection", "transfer-encoding", "upgrade", "te", "trailer"];
+
+export default {
+  /**
+   * @param {Request} request
+   * @param {{ ORIGIN_URL: string, ORIGIN_SHARED_SECRET: string }} env
+   */
+  async fetch(request, env) {
+    const incoming = new URL(request.url);
+    const origin = new URL(env.ORIGIN_URL);
+    const target = new URL(incoming.pathname + incoming.search, origin);
+
+    const headers = new Headers(request.headers);
+    for (const h of HOP_BY_HOP) headers.delete(h);
+    const clientIp = request.headers.get("cf-connecting-ip") || "";
+    headers.set("x-client-ip", clientIp);
+    headers.set("x-origin-auth", env.ORIGIN_SHARED_SECRET);
+    headers.set("x-forwarded-host", incoming.host);
+    headers.set("x-forwarded-proto", "https");
+    headers.delete("host");
+
+    const init = {
+      method: request.method,
+      headers,
+      redirect: "manual",
+      body: request.method === "GET" || request.method === "HEAD" ? undefined : request.body,
+    };
+
+    let upstream;
+    try {
+      upstream = await fetch(target.toString(), init);
+    } catch (err) {
+      return problem(502, "Origin unreachable", "The scanner origin did not answer. Try again in a few seconds.");
+    }
+
+    const out = new Headers(upstream.headers);
+    const location = out.get("location");
+    if (location) {
+      try {
+        const loc = new URL(location, target);
+        if (loc.host === origin.host) {
+          loc.protocol = "https:";
+          loc.host = incoming.host;
+          out.set("location", loc.toString());
+        }
+      } catch {
+        // A malformed Location header is passed through untouched.
+      }
+    }
+    out.set("strict-transport-security", "max-age=63072000; includeSubDomains; preload");
+    return new Response(upstream.body, { status: upstream.status, statusText: upstream.statusText, headers: out });
+  },
+};
+
+function problem(status, title, detail) {
+  return new Response(JSON.stringify({ type: "about:blank", title, status, detail }), {
+    status,
+    headers: { "content-type": "application/problem+json", "cache-control": "no-store" },
+  });
+}

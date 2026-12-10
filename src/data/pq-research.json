@@ -1,0 +1,1417 @@
+{
+  "updated": "2026-12-10",
+  "events": [
+    {
+      "id": "nist-fips-203-204-205",
+      "date": "2024-08-13",
+      "approximate": false,
+      "actor": "NIST",
+      "category": "standard",
+      "jurisdiction": "US",
+      "title": "ML-KEM, ML-DSA and SLH-DSA published as FIPS 203, 204 and 205",
+      "summary": "NIST published the first three post-quantum standards: ML-KEM (key encapsulation), ML-DSA (lattice signatures) and SLH-DSA (hash-based signatures).",
+      "action": "Treat ML-KEM as the key exchange target and ML-DSA as the signature target.",
+      "sources": [
+        {
+          "title": "FIPS 203, ML-KEM",
+          "url": "https://csrc.nist.gov/pubs/fips/203/final",
+          "published": "2024-08-13",
+          "verified": true
+        },
+        {
+          "title": "FIPS 204, ML-DSA",
+          "url": "https://csrc.nist.gov/pubs/fips/204/final",
+          "published": "2024-08-13",
+          "verified": true
+        },
+        {
+          "title": "FIPS 205, SLH-DSA",
+          "url": "https://csrc.nist.gov/pubs/fips/205/final",
+          "published": "2024-08-13",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "chrome-131-mlkem",
+      "date": "2024-11-12",
+      "approximate": false,
+      "actor": "Google Chrome",
+      "category": "browser",
+      "jurisdiction": "global",
+      "title": "Chrome 131 switches its default hybrid key exchange to X25519MLKEM768",
+      "summary": "Chrome moved from the pre-standard Kyber draft group to the final ML-KEM hybrid, X25519MLKEM768 (codepoint 0x11EC), so every up-to-date Chrome offers it on every TLS 1.3 connection.",
+      "action": "Make your TLS terminator accept X25519MLKEM768. Browsers already send it; the server decides whether it is used.",
+      "sources": [
+        {
+          "title": "A new path for Kyber on the web (Google Security Blog)",
+          "url": "https://security.googleblog.com/2024/09/a-new-path-for-kyber-on-web.html",
+          "published": "2024-09-13",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "go-124-mlkem",
+      "date": "2025-02-11",
+      "approximate": false,
+      "actor": "Go project",
+      "category": "vendor",
+      "jurisdiction": "global",
+      "title": "Go 1.24 enables X25519MLKEM768 by default in crypto/tls",
+      "summary": "Go programs built with 1.24 or later negotiate the hybrid ML-KEM group by default when CurvePreferences is unset, on both client and server.",
+      "action": "Rebuild Go services with Go 1.24 or later and do not pin CurvePreferences to classical curves.",
+      "sources": [
+        {
+          "title": "Go 1.24 release notes",
+          "url": "https://go.dev/doc/go1.24",
+          "published": "2025-02-11",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "cnssp-15-2025",
+      "date": "2025-03-04",
+      "approximate": false,
+      "actor": "CNSS",
+      "category": "policy",
+      "jurisdiction": "US",
+      "title": "CNSS Policy 15 makes CNSA 2.0 binding for National Security Systems",
+      "summary": "The March 2025 revision of CNSSP 15 makes the CNSA 2.0 suite (AES-256, ML-KEM-1024, ML-DSA-87, SHA-384/512, LMS and XMSS) the required algorithms for US National Security Systems and ends the remaining exemptions for smaller curves.",
+      "action": "Vendors selling to US national security customers should plan for ML-KEM-1024 and ML-DSA-87, not only the 768 and 65 parameter sets.",
+      "sources": [
+        {
+          "title": "CNSS policies page (needs a DoD root certificate to load)",
+          "url": "https://www.cnss.gov/CNSS/issuances/Policies.cfm",
+          "published": "2025-03-04",
+          "verified": false
+        },
+        {
+          "title": "NSA, CNSA 2.0 and Quantum Computing FAQ v2.2",
+          "url": "https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0__FAQ_v2.2.PDF",
+          "published": "2026-10-01",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "nist-hqc-selected",
+      "date": "2025-03-11",
+      "approximate": false,
+      "actor": "NIST",
+      "category": "standard",
+      "jurisdiction": "US",
+      "title": "NIST selects HQC as a backup key encapsulation mechanism",
+      "summary": "HQC, a code-based KEM, was selected as a second KEM alongside ML-KEM so that a lattice break does not leave the world without a standard. A draft standard is still in development.",
+      "action": "No action for most operators. Keep cryptographic agility so a second KEM can be added later.",
+      "sources": [
+        {
+          "title": "NIST post-quantum cryptography project news",
+          "url": "https://csrc.nist.gov/projects/post-quantum-cryptography",
+          "published": "2025-03-11",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "openssl-35-mlkem-default",
+      "date": "2025-04-08",
+      "approximate": false,
+      "actor": "OpenSSL project",
+      "category": "vendor",
+      "jurisdiction": "global",
+      "title": "OpenSSL 3.5 adds ML-KEM, ML-DSA and SLH-DSA and offers X25519MLKEM768 by default",
+      "summary": "OpenSSL 3.5 (an LTS release) changed its default TLS supported groups to prefer hybrid PQC groups and sends X25519MLKEM768 and X25519 key shares by default. Anything linked against OpenSSL 3.0 to 3.4 does not.",
+      "action": "Move web servers, proxies and runtimes to builds on OpenSSL 3.5 or later (for example Ubuntu 26.04, Node 24).",
+      "sources": [
+        {
+          "title": "OpenSSL 3.5 release notes",
+          "url": "https://openssl-library.org/news/openssl-3.5-notes/",
+          "published": "2025-04-08",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "openssh-10-mlkem-default",
+      "date": "2025-04-09",
+      "approximate": false,
+      "actor": "OpenSSH",
+      "category": "vendor",
+      "jurisdiction": "global",
+      "title": "OpenSSH 10.0 uses mlkem768x25519-sha256 for key agreement by default",
+      "summary": "The hybrid ML-KEM key exchange, available since OpenSSH 9.9, became the default, so any up-to-date client and server pair already protects SSH sessions against harvest-now-decrypt-later.",
+      "action": "Upgrade SSH servers and clients to 10.0 or later, or enable mlkem768x25519-sha256 explicitly on 9.9.",
+      "sources": [
+        {
+          "title": "OpenSSH release notes",
+          "url": "https://www.openssh.com/releasenotes.html",
+          "published": "2025-04-09",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "cabf-sc081",
+      "date": "2025-04-11",
+      "approximate": false,
+      "actor": "CA/Browser Forum",
+      "category": "ca",
+      "jurisdiction": "global",
+      "title": "Ballot SC-081v3 shortens public TLS certificate lifetimes to 47 days by 2029",
+      "summary": "Maximum validity steps down from 398 days to 200 days (2026-03-15), 100 days (2027-03-15) and 47 days (2029-03-15), with domain validation reuse shrinking in step. Short lifetimes make swapping algorithms, including to post-quantum certificates later, a routine renewal.",
+      "action": "Automate certificate issuance and renewal (ACME with ARI) now. Manual renewal does not survive 47-day certificates.",
+      "sources": [
+        {
+          "title": "CA/Browser Forum server certificate ballots (SC-081v3)",
+          "url": "https://cabforum.org/working-groups/server/ballots/",
+          "published": "2025-04-11",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "wwdc25-apple-hybrid-tls",
+      "date": "2025-06-09",
+      "approximate": false,
+      "actor": "Apple",
+      "category": "vendor",
+      "jurisdiction": "global",
+      "title": "Apple's OS 26 releases negotiate hybrid post-quantum TLS by default",
+      "summary": "iOS, iPadOS, macOS, tvOS, watchOS and visionOS 26 offer X25519MLKEM768 in URLSession and Network.framework by default, so apps get quantum-secure key exchange as soon as the server accepts it.",
+      "action": "Make sure your API and CDN accept X25519MLKEM768 so Apple clients use it.",
+      "sources": [
+        {
+          "title": "WWDC25: Get ahead with quantum-secure cryptography",
+          "url": "https://developer.apple.com/videos/play/wwdc2025/314/",
+          "published": "2025-06-09",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "canada-itsm-40-001",
+      "date": "2025-06-23",
+      "approximate": true,
+      "actor": "Canadian Centre for Cyber Security",
+      "category": "policy",
+      "jurisdiction": "CA",
+      "title": "Canada publishes its PQC migration roadmap (ITSM.40.001)",
+      "summary": "Federal departments plan by 2026, migrate high-priority systems by the end of 2031 and everything by 2035. A system counts as migrated only once classical algorithms are switched off, not when PQC is added beside them.",
+      "action": "Track which systems still depend on classical-only algorithms, not only which ones added PQC.",
+      "sources": [
+        {
+          "title": "Canadian Centre for Cyber Security, ITSM.40.001 roadmap",
+          "url": "https://www.cyber.gc.ca/sites/default/files/itsm.40.001-e.pdf",
+          "published": "2025-06-23",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "eu-pqc-roadmap",
+      "date": "2025-06-23",
+      "approximate": true,
+      "actor": "European Commission and NIS Cooperation Group",
+      "category": "policy",
+      "jurisdiction": "EU",
+      "title": "EU Coordinated Implementation Roadmap for post-quantum cryptography",
+      "summary": "Member states start national transitions by the end of 2026, migrate high-risk systems by the end of 2030 (after which classical public-key cryptography must not be used alone for high-risk uses), and migrate everything feasible by 2035.",
+      "action": "Have an inventory and a migration plan by the end of 2026 if you serve EU high-risk sectors.",
+      "sources": [
+        {
+          "title": "EU Coordinated Implementation Roadmap for the transition to PQC",
+          "url": "https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography",
+          "published": "2025-06-23",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "nist-sp-800-63-4",
+      "date": "2025-07-31",
+      "approximate": true,
+      "actor": "NIST",
+      "category": "standard",
+      "jurisdiction": "US",
+      "title": "NIST SP 800-63-4 counts syncable passkeys as phishing-resistant",
+      "summary": "The revised digital identity guidelines accept syncable passkeys as a phishing-resistant authenticator. Not post-quantum itself, but it is part of the same authentication modernisation reviews.",
+      "action": "Offer passkeys for account login.",
+      "sources": [
+        {
+          "title": "NIST SP 800-63-4",
+          "url": "https://pages.nist.gov/800-63-4",
+          "published": "2025-07-31",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "rfc-9881-9882",
+      "date": "2025-10-01",
+      "approximate": true,
+      "actor": "IETF",
+      "category": "standard",
+      "jurisdiction": "global",
+      "title": "RFC 9881 and RFC 9882 define ML-DSA in X.509 certificates and CMS",
+      "summary": "The encodings for ML-DSA public keys and signatures in X.509 and in CMS (S/MIME, code signing envelopes) are now standards-track RFCs.",
+      "action": "Use these encodings for private PKI and code signing that moves to ML-DSA.",
+      "sources": [
+        {
+          "title": "RFC 9881, ML-DSA in X.509",
+          "url": "https://www.rfc-editor.org/rfc/rfc9881",
+          "published": "2025-10-01",
+          "verified": true
+        },
+        {
+          "title": "RFC 9882, ML-DSA in CMS",
+          "url": "https://www.rfc-editor.org/rfc/rfc9882",
+          "published": "2025-10-01",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "bsi-tr-02102-2026",
+      "date": "2026-01-01",
+      "approximate": true,
+      "actor": "BSI (Germany)",
+      "category": "policy",
+      "jurisdiction": "DE",
+      "title": "BSI TR-02102-1 recommends hybrid ML-KEM-768 or ML-KEM-1024 for key exchange",
+      "summary": "Germany's federal office recommends hybrid key establishment with ML-KEM-768 or ML-KEM-1024. France's ANSSI likewise requires hybrids and extends that to signatures.",
+      "action": "Prefer hybrid groups (X25519MLKEM768, SecP384r1MLKEM1024) over pure ML-KEM for general use.",
+      "sources": [
+        {
+          "title": "BSI: quantum technologies and post-quantum cryptography",
+          "url": "https://www.bsi.bund.de/EN/Themen/Unternehmen-und-Organisationen/Informationen-und-Empfehlungen/Quantentechnologien-und-Post-Quanten-Kryptografie/quantentechnologien-und-post-quanten-kryptografie_node.html",
+          "published": "2026-01-01",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "rfc-9964-mldsa-jose",
+      "date": "2026-05-01",
+      "approximate": true,
+      "actor": "IETF",
+      "category": "standard",
+      "jurisdiction": "global",
+      "title": "RFC 9964 defines ML-DSA for JOSE and COSE",
+      "summary": "JWS and COSE can carry ML-DSA-44, ML-DSA-65 and ML-DSA-87 signatures with key type AKP. The private key is the 32-byte seed, and signing uses the empty context string.",
+      "action": "Use RFC 9964 encodings for post-quantum JWTs, verifiable credentials and API signatures.",
+      "sources": [
+        {
+          "title": "RFC 9964",
+          "url": "https://www.rfc-editor.org/rfc/rfc9964",
+          "published": "2026-05-01",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "canada-itsp-40-111-v5",
+      "date": "2026-05-29",
+      "approximate": false,
+      "actor": "Canadian Centre for Cyber Security",
+      "category": "policy",
+      "jurisdiction": "CA",
+      "title": "ITSP.40.111 v5: RSA-3072 by 2030, EdDSA and ECDSA without a PQ companion phased out by 2035",
+      "summary": "Canada's algorithm guidance requires RSA keys of 3072 bits or more by the end of 2030 and phases out EdDSA and ECDSA used without a post-quantum companion by the end of 2035. It is the first national text to name EdDSA.",
+      "action": "Plan to retire RSA-2048 and add ML-DSA alongside Ed25519 and ECDSA signatures.",
+      "sources": [
+        {
+          "title": "Canadian Centre for Cyber Security, ITSP.40.111 v5",
+          "url": "https://www.cyber.gc.ca/en/guidance/cryptographic-algorithms-unclassified-protected-protected-b-information-itsp40111",
+          "published": "2026-05-29",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "eo-14412",
+      "date": "2026-06-22",
+      "approximate": false,
+      "actor": "The White House",
+      "category": "policy",
+      "jurisdiction": "US",
+      "title": "Executive Order 14412 sets 2030 and 2031 federal PQC deadlines",
+      "summary": "Federal high-value assets and high-impact systems must use post-quantum key establishment by 2030-12-31 and post-quantum signatures by 2031-12-31. It orders CBOM minimum elements and a FAR rule requiring covered contractors to use FIPS cryptography, including the PQC FIPS, by 2030-12-31.",
+      "action": "If you sell to the US government, prepare a cryptographic bill of materials and a PQC roadmap now.",
+      "sources": [
+        {
+          "title": "Executive Order 14412, Securing the Nation Against Advanced Cryptographic Attacks",
+          "url": "https://www.whitehouse.gov/presidential-actions/2026/06/securing-the-nation-against-advanced-cryptographic-attacks/",
+          "published": "2026-06-22",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "omb-m-26-15",
+      "date": "2026-06-24",
+      "approximate": false,
+      "actor": "OMB",
+      "category": "policy",
+      "jurisdiction": "US",
+      "title": "OMB M-26-15 implements the federal PQC deadlines",
+      "summary": "Agencies support TLS 1.3 by 2030-01-02, migrate key establishment by the end of 2030 and signatures by the end of 2031, and feed an automated cryptographic inventory into a central CBOM.",
+      "action": "Support TLS 1.3 everywhere and automate your cryptographic inventory.",
+      "sources": [
+        {
+          "title": "OMB memorandum M-26-15 (coverage only; PDF not read)",
+          "url": "https://www.whitehouse.gov/presidential-actions/2026/06/securing-the-nation-against-advanced-cryptographic-attacks/",
+          "published": "2026-06-24",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "id": "rfc-9846-tls13",
+      "date": "2026-07-01",
+      "approximate": true,
+      "actor": "IETF",
+      "category": "standard",
+      "jurisdiction": "global",
+      "title": "RFC 9846 replaces RFC 8446 as the TLS 1.3 specification",
+      "summary": "TLS 1.3 was republished with errata and clarifications folded in. The protocol on the wire is unchanged.",
+      "action": "Cite RFC 9846 for TLS 1.3 going forward.",
+      "sources": [
+        {
+          "title": "RFC 9846",
+          "url": "https://www.rfc-editor.org/rfc/rfc9846",
+          "published": "2026-07-01",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "asd-vendor-questions",
+      "date": "2026-07-16",
+      "approximate": false,
+      "actor": "ASD's ACSC, CISA and NSA",
+      "category": "advisory",
+      "jurisdiction": "AU",
+      "title": "Post-quantum questions to ask your vendors",
+      "summary": "A vendor-neutral questionnaire, first published by Australia and reissued jointly with CISA and NSA in November 2026, organised by ASD's LATICE migration phases.",
+      "action": "Send it to every vendor that terminates TLS or holds keys for you.",
+      "sources": [
+        {
+          "title": "ASD: Post-quantum questions to ask your vendors",
+          "url": "https://www.cyber.gov.au/business-government/secure-design/quantum/post-quantum-questions-to-ask-your-vendors",
+          "published": "2026-07-16",
+          "verified": true
+        },
+        {
+          "title": "NSA copy of the joint version",
+          "url": "https://media.defense.gov/2026/Nov/04/2004022835/-1/-1/0/POST_QUANTUM_QUESTIONS_TO_ASK_YOUR_VENDORS.PDF",
+          "published": "2026-11-04",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "id": "cisa-sbom-2026",
+      "date": "2026-07-29",
+      "approximate": false,
+      "actor": "CISA, NSA and FBI",
+      "category": "advisory",
+      "jurisdiction": "US",
+      "title": "2026 Minimum Elements for a Software Bill of Materials",
+      "summary": "Updated minimum elements for SBOMs. A cryptographic bill of materials (CBOM) is the cryptography-specific counterpart that EO 14412 asks for.",
+      "action": "Produce an SBOM per release and a CycloneDX CBOM for cryptography.",
+      "sources": [
+        {
+          "title": "CISA: 2026 Minimum Elements for an SBOM",
+          "url": "https://www.cisa.gov/resources-tools/resources/2026-minimum-elements-software-bill-materials-sbom",
+          "published": "2026-07-29",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "rfc-10024",
+      "date": "2026-08-01",
+      "approximate": true,
+      "actor": "IETF",
+      "category": "standard",
+      "jurisdiction": "global",
+      "title": "RFC 10024 standardises the hybrid ML-KEM groups for TLS 1.3",
+      "summary": "Defines X25519MLKEM768 (0x11EC, the recommended default), SecP256r1MLKEM768 (0x11EB) and SecP384r1MLKEM1024 (0x11ED, the CNSA 2.0 strength) as Proposed Standard.",
+      "action": "Enable X25519MLKEM768 on every TLS 1.3 endpoint. Add SecP384r1MLKEM1024 if you serve CNSA 2.0 customers.",
+      "sources": [
+        {
+          "title": "RFC 10024",
+          "url": "https://datatracker.ietf.org/doc/rfc10024/",
+          "published": "2026-08-01",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "rfc-10042-ssh",
+      "date": "2026-08-01",
+      "approximate": true,
+      "actor": "IETF",
+      "category": "standard",
+      "jurisdiction": "global",
+      "title": "RFC 10042 standardises hybrid ML-KEM key exchange for SSH",
+      "summary": "mlkem768x25519-sha256 and related SSH key exchange methods are now an RFC.",
+      "action": "Keep OpenSSH current so the hybrid method is the one negotiated.",
+      "sources": [
+        {
+          "title": "RFC 10042",
+          "url": "https://www.rfc-editor.org/rfc/rfc10042",
+          "published": "2026-08-01",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "cnsa-faq-v2-2",
+      "date": "2026-10-01",
+      "approximate": true,
+      "actor": "NSA",
+      "category": "advisory",
+      "jurisdiction": "US",
+      "title": "CNSA 2.0 FAQ v2.2 restates the NSS timeline",
+      "summary": "CNSA 2.0 is required in new NSS acquisitions from 2027-01-01, non-compliant equipment is phased out by 2030-12-31, and CNSA 2.0 is mandated from 2031-12-31, toward NSM-10's 2035 goal. NSA prefers a parallel PKI over composite certificates and does not approve SLH-DSA for NSS.",
+      "action": "If you sell to US national security customers, map your products against CNSA 2.0 now.",
+      "sources": [
+        {
+          "title": "NSA, CNSA 2.0 and Quantum Computing FAQ v2.2",
+          "url": "https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0__FAQ_v2.2.PDF",
+          "published": "2026-10-01",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "nist-ir-8547-final",
+      "date": "2026-10-21",
+      "approximate": false,
+      "actor": "NIST",
+      "category": "standard",
+      "jurisdiction": "US",
+      "title": "NIST IR 8547 final: quantum-vulnerable algorithms deprecated after 2030, disallowed after 2035",
+      "summary": "RSA, ECDSA, EdDSA, finite-field and elliptic-curve Diffie-Hellman are deprecated after 2030 and disallowed after 2035. ML-KEM-768 is the general-purpose default, and hybrid key establishment is FIPS-validatable when one component is approved.",
+      "action": "Treat 2030 as the end of classical-only public-key cryptography for anything long-lived.",
+      "sources": [
+        {
+          "title": "NIST IR 8547 (final), Transition to Post-Quantum Cryptography Standards",
+          "url": "https://csrc.nist.gov/pubs/ir/8547/final",
+          "published": "2026-10-21",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "nist-sp-800-52-revision",
+      "date": "2026-11-19",
+      "approximate": false,
+      "actor": "NIST",
+      "category": "standard",
+      "jurisdiction": "US",
+      "title": "NIST announces a revision of SP 800-52 (TLS guidelines)",
+      "summary": "TLS 1.2 becomes optional, RSA key exchange, static DH and SHA-1 suites are deprecated, only AEAD suites remain, and post-quantum key exchange is added.",
+      "action": "Disable RSA key exchange and CBC suites on TLS 1.2, and prefer TLS 1.3.",
+      "sources": [
+        {
+          "title": "NIST will revise TLS guidelines",
+          "url": "https://csrc.nist.gov/News/2026/nist-will-revise-tls-guidelines",
+          "published": "2026-11-19",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "cirg-lattice-assessment",
+      "date": "2026-11-30",
+      "approximate": false,
+      "actor": "Cryptography Incident Review Group",
+      "category": "research",
+      "jurisdiction": "global",
+      "title": "AI-found quantum algorithm against structured lattices does not threaten ML-KEM or ML-DSA in practice",
+      "summary": "Anthropic released lattice papers describing a quantum, quasi-polynomial-time algorithm for certain module-lattice problems, found by an internal research model. CIRG's assessment: against ML-KEM and ML-DSA it needs vastly more computation than the best known attacks, and there is no classical improvement against any mainstream lattice scheme. It recommends continuing the migration, using the highest security level and hybrids.",
+      "action": "Continue moving to ML-KEM and ML-DSA. Prefer hybrids and higher parameter sets, and design for agility.",
+      "sources": [
+        {
+          "title": "CIRG: Initial Assessment of Anthropic's Findings on Lattice Cryptography",
+          "url": "https://cirg.org/statements/1/",
+          "published": "2026-11-30",
+          "verified": true
+        },
+        {
+          "title": "Lean 4 formalization of the lattice results",
+          "url": "https://github.com/anthropics/formal-math/tree/main/lattices",
+          "published": "2026-11-30",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "industry-joint-statement",
+      "date": "2026-12-02",
+      "approximate": false,
+      "actor": "AI and technology companies",
+      "category": "vendor",
+      "jurisdiction": "global",
+      "title": "Joint industry statement backing the US post-quantum guidance",
+      "summary": "Eight companies, including Anthropic and OpenAI, published a joint statement supporting the accelerated transition. On 2026-12-05 Anthropic and OpenAI added that the findings do not affect the NIST PQC standards and moved their own migrations to the first half of 2027.",
+      "action": "Expect major platforms to finish PQC migration in 2027, and match that pace.",
+      "sources": [
+        {
+          "title": "Anthropic: joint statement on post-quantum cryptography",
+          "url": "https://www.anthropic.com/news/joint-statement-post-quantum-cryptography",
+          "published": "2026-12-02",
+          "verified": true
+        },
+        {
+          "title": "OpenAI: joint statement on post-quantum cryptography",
+          "url": "https://openai.com/index/joint-statement-post-quantum-cryptography/",
+          "published": "2026-12-02",
+          "verified": true
+        },
+        {
+          "title": "Anthropic and OpenAI joint statement on cryptography",
+          "url": "https://www.anthropic.com/news/joint-statement-cryptography",
+          "published": "2026-12-05",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "ncsc-urgent-action",
+      "date": "2026-12-02",
+      "approximate": false,
+      "actor": "UK NCSC",
+      "category": "advisory",
+      "jurisdiction": "UK",
+      "title": "UK NCSC advises urgent action and updates its TLS guidance",
+      "summary": "NCSC backs the NSA advisory and keeps its timeline: discovery and planning by 2028, highest-priority migration by 2031-01-01, full migration by 2035. Its TLS guidance v1.2 recommends X25519MLKEM768 and keeping ECDSA or RSA certificates until PQ authentication is standardised.",
+      "action": "Enable X25519MLKEM768 and keep classical certificates for now.",
+      "sources": [
+        {
+          "title": "NCSC advises urgent action on migration to post-quantum cryptography",
+          "url": "https://www.ncsc.gov.uk/news/ncsc-advises-urgent-action-on-migration-to-post-quantum-cryptography",
+          "published": "2026-12-02",
+          "verified": true
+        },
+        {
+          "title": "NCSC: Using TLS to protect data, v1.2",
+          "url": "https://www.ncsc.gov.uk/guidance/using-tls-to-protect-data",
+          "published": "2026-12-02",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "nsa-pp-26-4956",
+      "date": "2026-12-02",
+      "approximate": false,
+      "actor": "NSA",
+      "category": "advisory",
+      "jurisdiction": "US",
+      "title": "NSA advisory PP-26-4956: Immediate Actions to Push Toward Post-Quantum",
+      "summary": "Citing recent discoveries disclosed by frontier AI companies, NSA told National Security System owners to accelerate the PQC transition immediately, in six ordered actions: inventory cryptography; move TLS to 1.3 with PQC (hybrids per RFC 10024 allowed); stand up PQC CAs; replace certificates and code signing; update software to PQC-only profiles; triage what cannot be upgraded. It lists every curve except P-384 and P-521 among the algorithms to flag. It sets no new deadline.",
+      "action": "Run the six actions in order: inventory, TLS 1.3 with X25519MLKEM768, then PKI and signing.",
+      "sources": [
+        {
+          "title": "NSA press release: NSA Advises Immediate Transition to Post-Quantum Cryptography",
+          "url": "https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/",
+          "published": "2026-12-02",
+          "verified": true
+        },
+        {
+          "title": "NSA CSA PP-26-4956 (PDF)",
+          "url": "https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF",
+          "published": "2026-12-02",
+          "verified": true
+        },
+        {
+          "title": "NSA Post-Quantum Cryptography Resource Hub",
+          "url": "https://www.nsa.gov/Cybersecurity/Post-Quantum-Cybersecurity-Resources/",
+          "published": "2026-12-02",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "oncd-nsa-cisa-joint",
+      "date": "2026-12-02",
+      "approximate": false,
+      "actor": "ONCD, NSA and CISA",
+      "category": "advisory",
+      "jurisdiction": "US",
+      "title": "Joint statement: recent AI-found advances are not an immediate, widespread threat",
+      "summary": "The three agencies assess that the recent superintelligence-assisted discoveries do not present an immediate and widespread threat to cryptography in use, but that upgrades should move expeditiously under EO 14412.",
+      "action": "Do not panic-replace, but do not wait: follow the NSA six actions.",
+      "sources": [
+        {
+          "title": "CISA: Joint Statement on Recent Advances in Cryptographic and Cybersecurity Capabilities",
+          "url": "https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities",
+          "published": "2026-12-02",
+          "verified": true
+        },
+        {
+          "title": "White House: Encryption statement (PDF)",
+          "url": "https://www.whitehouse.gov/wp-content/uploads/2026/12/Encryption-Statement.pdf",
+          "published": "2026-12-02",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "valsorda-reading",
+      "date": "2026-12-02",
+      "approximate": false,
+      "actor": "Filippo Valsorda",
+      "category": "research",
+      "jurisdiction": "global",
+      "title": "Expert reading: the advisory may point at a classical attack on 256-bit curves",
+      "summary": "Because the advisory excludes every curve except P-384 and P-521 and mentions no quantum computer, Valsorda reads it as calling out P-256 and Curve25519 as likely weaker than thought, with RSA and P-384 acceptable as an interim and ML-KEM and ML-DSA the destination. NSA has not confirmed this reading. Bitsight's counter-reading treats the list as an inventory checklist, not a claim of breakage.",
+      "action": "Plan for the stricter reading: hybrid ML-KEM for key exchange today, ML-DSA for private PKI and signing.",
+      "sources": [
+        {
+          "title": "What to Make of the NSA Advisory",
+          "url": "https://words.filippo.io/nsa-advisory/",
+          "published": "2026-12-02",
+          "verified": true
+        },
+        {
+          "title": "Bitsight: what the NSA PQC advisory means for security teams",
+          "url": "https://www.bitsight.com/blog/what-the-nsa-post-quantum-pqc-advisory-means-for-security-teams",
+          "published": "2026-12-03",
+          "verified": true
+        },
+        {
+          "title": "VentureBeat coverage",
+          "url": "https://venturebeat.com/security/nsa-cites-ai-discoveries-in-encryption-warning-as-a-cryptographer-says-the-threat-may-not-require-quantum-computers",
+          "published": "2026-12-02",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "chrome-p256-ca-distrust-announced",
+      "date": "2026-12-03",
+      "approximate": false,
+      "actor": "Google Chrome",
+      "category": "browser",
+      "jurisdiction": "global",
+      "title": "Chrome announces distrust of ECDSA P-256 CAs from 2027-03-15",
+      "summary": "Chrome will reject certificate chains that pass through an ECDSA P-256 certificate authority from 2027-03-15. The leaf key can still be P-256; it is the CA keys that matter. Google Trust Services changed its issuing-CA defaults to match.",
+      "action": "Check the CA keys in your served chain. If any CA is P-256, re-issue through an RSA or P-384 intermediate before 2027-03-15.",
+      "sources": [
+        {
+          "title": "Keeping HTTPS connections safe in Chrome",
+          "url": "https://blog.google/security/keeping-https-connections-safe-in-chrome/",
+          "published": "2026-12-03",
+          "verified": true
+        },
+        {
+          "title": "Google Trust Services: December 2026 issuing CA defaults",
+          "url": "https://developers.google.com/public-key-infrastructure/updates/december2026-issuing-ca-defaults",
+          "published": "2026-12-03",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "cisa-pqc-product-categories",
+      "date": "2026-12-03",
+      "approximate": false,
+      "actor": "CISA",
+      "category": "advisory",
+      "jurisdiction": "US",
+      "title": "CISA lists product categories where PQC is already widely available",
+      "summary": "Cloud PaaS and IaaS, browsers, web servers, messaging and full-disk encryption already ship PQC. In those categories, buy only products that support it.",
+      "action": "Make PQC support a procurement requirement for web servers, CDNs and cloud load balancers.",
+      "sources": [
+        {
+          "title": "CISA: product categories for technologies that use PQC standards",
+          "url": "https://www.cisa.gov/resources-tools/resources/product-categories-technologies-use-post-quantum-cryptography-standards",
+          "published": "2026-12-03",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "letsencrypt-algorithms",
+      "date": "2026-12-03",
+      "approximate": false,
+      "actor": "Let's Encrypt",
+      "category": "ca",
+      "jurisdiction": "global",
+      "title": "Let's Encrypt recommends P-384 or RSA-3072 subscriber keys",
+      "summary": "Following the advisory, Let's Encrypt recommends P-384 or RSA-3072 keys for new certificates. Its ECDSA intermediates (E7, E8) are P-384.",
+      "action": "When you next rotate keys, choose P-384 or RSA-3072. Note neither is quantum-safe: this hedges against classical attacks on 256-bit curves.",
+      "sources": [
+        {
+          "title": "Let's Encrypt: cryptographic algorithm recommendations",
+          "url": "https://letsencrypt.org/2026/12/03/crypto-algorithms",
+          "published": "2026-12-03",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "mozilla-pq-transition",
+      "date": "2026-12-03",
+      "approximate": false,
+      "actor": "Mozilla",
+      "category": "browser",
+      "jurisdiction": "global",
+      "title": "Mozilla: 52 percent of Firefox handshakes are already hybrid post-quantum",
+      "summary": "Firefox reports that most of its TLS handshakes already use hybrid ML-KEM. Mozilla set no hard date for certificate changes.",
+      "action": "Nothing new beyond accepting X25519MLKEM768.",
+      "sources": [
+        {
+          "title": "Mozilla: the post-quantum transition",
+          "url": "https://blog.mozilla.org/en/mozilla/post-quantum-transition/",
+          "published": "2026-12-03",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "nist-statement-dec-2026",
+      "date": "2026-12-03",
+      "approximate": false,
+      "actor": "NIST",
+      "category": "standard",
+      "jurisdiction": "US",
+      "title": "NIST stays confident in FIPS 203, 204 and 205 and promises a faster deprecation timeline",
+      "summary": "NIST said the recent research does not change its confidence in ML-KEM, ML-DSA and SLH-DSA and that it will publish a revised, more aggressive deprecation timeline for classical public-key algorithms than IR 8547. As of 2026-12-10 the revised timeline was not yet published.",
+      "action": "Prioritise high-risk systems now rather than waiting for the revised dates.",
+      "sources": [
+        {
+          "title": "NIST statement on implications of recent research",
+          "url": "https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security",
+          "published": "2026-12-03",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "edge-p256-ca-distrust",
+      "date": "2026-12-04",
+      "approximate": false,
+      "actor": "Microsoft",
+      "category": "browser",
+      "jurisdiction": "global",
+      "title": "Edge and WebView2 follow Chrome's P-256 CA distrust on 2027-03-15",
+      "summary": "Microsoft Edge and WebView2 will reject chains through a P-256 CA on the same date as Chrome. Windows is reported to remove P-256 roots on 2027-02-23 (secondary coverage only).",
+      "action": "Same as Chrome: no P-256 CA anywhere in the served chain.",
+      "sources": [
+        {
+          "title": "Post-quantum certificate changes coming to Microsoft Edge",
+          "url": "https://blogs.windows.com/msedgedev/2026/12/04/post-quantum-certificate-changes-coming-to-microsoft-edge/",
+          "published": "2026-12-04",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "enisa-ai-pqc",
+      "date": "2026-12-07",
+      "approximate": false,
+      "actor": "ENISA",
+      "category": "advisory",
+      "jurisdiction": "EU",
+      "title": "ENISA on the impact of AI on post-quantum cryptography",
+      "summary": "ENISA recommends crypto-agility, hybrids and a cryptographic bill of materials. The EUCC Agreed Cryptographic Mechanisms v3 allow ML-KEM only in hybrid and RSA only from 3000 bits (secondary coverage).",
+      "action": "Use hybrids, not pure ML-KEM, for EU certification, and keep RSA at 3072 bits or more.",
+      "sources": [
+        {
+          "title": "ENISA: impact of AI on post-quantum cryptography",
+          "url": "https://www.enisa.europa.eu/news/impact-of-ai-on-post-quantum-cryptography",
+          "published": "2026-12-07",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "nodejs-dec-2026-security",
+      "date": "2026-12-07",
+      "approximate": false,
+      "actor": "Node.js project",
+      "category": "vendor",
+      "jurisdiction": "global",
+      "title": "Node.js security release fixes HIGH-severity crypto and TLS issues",
+      "summary": "Node.js 24.24.0, 22.24.0 and 26.15.0 fix HIGH-severity issues in createPublicKey, verify, encapsulate and TLS. Node 24 ships OpenSSL 3.5 and negotiates X25519MLKEM768 by default.",
+      "action": "Rebuild Node images on the patched releases.",
+      "sources": [
+        {
+          "title": "Node.js December 2026 security releases",
+          "url": "https://nodejs.org/en/blog/vulnerability/december-2026-security-releases",
+          "published": "2026-12-07",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "apple-root-program-v2-1",
+      "date": "2026-12-10",
+      "approximate": false,
+      "actor": "Apple",
+      "category": "browser",
+      "jurisdiction": "global",
+      "title": "Apple Root Program v2.1 bans P-256 subordinate CAs and sets 2027 cutoffs",
+      "summary": "New P-256 subordinate CAs are banned immediately, a P-256 CA key may not sign subscriber certificates from 2027-01-15, and every P-256 CA certificate in Apple's store is blocked on 2027-03-15 whatever the leaf key. A P-256 leaf is still allowed. This covers every iOS and macOS client, apps included.",
+      "action": "Same as Chrome: no P-256 CA anywhere in the served chain, and ask your CA which intermediate will sign you after 2027-01-15.",
+      "sources": [
+        {
+          "title": "Apple Root Program policy v2.1 (commit)",
+          "url": "https://github.com/apple/apple-root-program/commit/cd39a393402bfaab4c14a982fffab7a03e223b62",
+          "published": "2026-12-10",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "cnsa2-new-acquisitions",
+      "date": "2027-01-01",
+      "approximate": false,
+      "actor": "NSA / CNSS",
+      "category": "deadline",
+      "jurisdiction": "US",
+      "title": "CNSA 2.0 required in all new National Security System acquisitions",
+      "summary": "New NSS acquisitions must be CNSA 2.0 compliant. During 2027 NIAP stops accepting products that have not begun the transition, and no new NSS product should ship a burned-in root of trust that is not quantum-resistant.",
+      "action": "Vendors to US national security customers need a CNSA 2.0 roadmap in 2027.",
+      "sources": [
+        {
+          "title": "NSA, CNSA 2.0 and Quantum Computing FAQ v2.2",
+          "url": "https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0__FAQ_v2.2.PDF",
+          "published": "2026-10-01",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "github-ssh-rsa-sha1",
+      "date": "2027-01-13",
+      "approximate": false,
+      "actor": "GitHub",
+      "category": "deadline",
+      "jurisdiction": "global",
+      "title": "GitHub drops ssh-rsa (SHA-1) signatures and DH-GEX",
+      "summary": "SSH clients that can only sign with ssh-rsa (SHA-1) or only offer DH group exchange stop working against GitHub.",
+      "action": "Use an OpenSSH client that signs with rsa-sha2-256/512 or Ed25519 keys, and that offers mlkem768x25519-sha256.",
+      "sources": [
+        {
+          "title": "GitHub changelog: security improvements for SSH",
+          "url": "https://blog.github.com/changelog/2026-09-22-security-improvements-for-ssh/",
+          "published": "2026-09-22",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "apple-p256-subscriber-ban",
+      "date": "2027-01-15",
+      "approximate": false,
+      "actor": "Apple",
+      "category": "deadline",
+      "jurisdiction": "global",
+      "title": "Apple: P-256 CA keys may no longer sign subscriber certificates",
+      "summary": "Certificates issued on or after this date by a P-256 CA are not accepted by Apple's root program rules.",
+      "action": "Make sure renewals after this date come from an RSA or P-384 intermediate.",
+      "sources": [
+        {
+          "title": "Apple Root Program policy v2.1 (commit)",
+          "url": "https://github.com/apple/apple-root-program/commit/cd39a393402bfaab4c14a982fffab7a03e223b62",
+          "published": "2026-12-10",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "letsencrypt-64-day",
+      "date": "2027-02-10",
+      "approximate": false,
+      "actor": "Let's Encrypt",
+      "category": "deadline",
+      "jurisdiction": "global",
+      "title": "Let's Encrypt starts issuing 64-day certificates",
+      "summary": "Default certificate lifetime drops to 64 days, ahead of the CA/B Forum 47-day limit.",
+      "action": "Confirm your ACME client renews automatically and supports ARI.",
+      "sources": [
+        {
+          "title": "Let's Encrypt: 64-day certificates",
+          "url": "https://letsencrypt.org/2026/10/07/64-day-certs",
+          "published": "2026-10-07",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "windows-p256-roots",
+      "date": "2027-02-23",
+      "approximate": false,
+      "actor": "Microsoft",
+      "category": "deadline",
+      "jurisdiction": "global",
+      "title": "Windows reportedly removes P-256 roots from its trust store",
+      "summary": "Secondary coverage reports Windows removing P-256 roots ahead of the browser deadline. Not confirmed from a primary source as of 2026-12-10.",
+      "action": "Treat 2027-02-23 as the practical deadline if you have Windows clients.",
+      "sources": [
+        {
+          "title": "Post-quantum certificate changes coming to Microsoft Edge",
+          "url": "https://blogs.windows.com/msedgedev/2026/12/04/post-quantum-certificate-changes-coming-to-microsoft-edge/",
+          "published": "2026-12-04",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "p256-ca-distrust",
+      "date": "2027-03-15",
+      "approximate": false,
+      "actor": "Chrome, Edge and Apple",
+      "category": "deadline",
+      "jurisdiction": "global",
+      "title": "Browsers and Apple platforms distrust every chain through a P-256 CA",
+      "summary": "Chrome, Edge, WebView2 and every Apple platform reject TLS chains that pass through an ECDSA P-256 certificate authority. The same day the CA/B Forum maximum certificate lifetime drops to 100 days.",
+      "action": "Re-issue through an RSA or P-384 chain before this date, and automate renewal for 100-day certificates.",
+      "sources": [
+        {
+          "title": "Keeping HTTPS connections safe in Chrome",
+          "url": "https://blog.google/security/keeping-https-connections-safe-in-chrome/",
+          "published": "2026-12-03",
+          "verified": true
+        },
+        {
+          "title": "Post-quantum certificate changes coming to Microsoft Edge",
+          "url": "https://blogs.windows.com/msedgedev/2026/12/04/post-quantum-certificate-changes-coming-to-microsoft-edge/",
+          "published": "2026-12-04",
+          "verified": true
+        },
+        {
+          "title": "Apple Root Program policy v2.1 (commit)",
+          "url": "https://github.com/apple/apple-root-program/commit/cd39a393402bfaab4c14a982fffab7a03e223b62",
+          "published": "2026-12-10",
+          "verified": true
+        },
+        {
+          "title": "CA/Browser Forum server certificate ballots (SC-081v3)",
+          "url": "https://cabforum.org/working-groups/server/ballots/",
+          "published": "2025-04-11",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "cbom-minimum-elements",
+      "date": "2027-03-19",
+      "approximate": true,
+      "actor": "CISA and NIST",
+      "category": "deadline",
+      "jurisdiction": "US",
+      "title": "CBOM minimum elements due under EO 14412",
+      "summary": "CISA publishes minimum elements for a cryptographic bill of materials within 270 days of the order.",
+      "action": "Start a CycloneDX CBOM now so you only need to align it to the published elements.",
+      "sources": [
+        {
+          "title": "Executive Order 14412, Securing the Nation Against Advanced Cryptographic Attacks",
+          "url": "https://www.whitehouse.gov/presidential-actions/2026/06/securing-the-nation-against-advanced-cryptographic-attacks/",
+          "published": "2026-06-22",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "chrome-mtc-root-program",
+      "date": "2027-07-01",
+      "approximate": true,
+      "actor": "Google Chrome",
+      "category": "deadline",
+      "jurisdiction": "global",
+      "title": "Chrome's Quantum-resistant Root Program targets Merkle Tree Certificates",
+      "summary": "Chrome will not add post-quantum X.509 to its main root store. A separate store for Merkle Tree Certificate CAs, issued over ACME with ARI, is targeted for Q3 2027 (secondary source).",
+      "action": "Do not buy long-lived post-quantum X.509 certificates for public TLS. Keep automated ACME issuance so you can switch when MTCs arrive.",
+      "sources": [
+        {
+          "title": "Chrome Quantum-resistant Root Program policy",
+          "url": "https://googlechrome.github.io/chromerootprogram/cqrp/policy/",
+          "published": null,
+          "verified": false
+        }
+      ]
+    },
+    {
+      "id": "uk-discovery-planning",
+      "date": "2028-12-31",
+      "approximate": true,
+      "actor": "UK NCSC",
+      "category": "deadline",
+      "jurisdiction": "UK",
+      "title": "UK: discovery and migration planning complete",
+      "summary": "NCSC's timeline expects organisations to finish discovery and planning by 2028.",
+      "action": "Finish your inventory and migration plan.",
+      "sources": [
+        {
+          "title": "NCSC advises urgent action on migration to post-quantum cryptography",
+          "url": "https://www.ncsc.gov.uk/news/ncsc-advises-urgent-action-on-migration-to-post-quantum-cryptography",
+          "published": "2026-12-02",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "cabf-47-day",
+      "date": "2029-03-15",
+      "approximate": false,
+      "actor": "CA/Browser Forum",
+      "category": "deadline",
+      "jurisdiction": "global",
+      "title": "Maximum public TLS certificate lifetime drops to 47 days",
+      "summary": "The final SC-081v3 step: 47-day certificates and 10-day domain validation reuse.",
+      "action": "Manual renewal is no longer viable. Automate.",
+      "sources": [
+        {
+          "title": "CA/Browser Forum server certificate ballots (SC-081v3)",
+          "url": "https://cabforum.org/working-groups/server/ballots/",
+          "published": "2025-04-11",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "us-federal-tls13",
+      "date": "2030-01-02",
+      "approximate": false,
+      "actor": "OMB",
+      "category": "deadline",
+      "jurisdiction": "US",
+      "title": "US federal systems support TLS 1.3",
+      "summary": "EO 14306 with M-26-15 requires federal systems to support TLS 1.3.",
+      "action": "Support TLS 1.3 on every endpoint a federal customer reaches.",
+      "sources": [
+        {
+          "title": "OMB memorandum M-26-15 (coverage only; PDF not read)",
+          "url": "https://www.whitehouse.gov/presidential-actions/2026/06/securing-the-nation-against-advanced-cryptographic-attacks/",
+          "published": "2026-06-24",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "id": "deadline-2030-key-establishment",
+      "date": "2030-12-31",
+      "approximate": false,
+      "actor": "US federal government, EU, NSA",
+      "category": "deadline",
+      "jurisdiction": "global",
+      "title": "Post-quantum key establishment for high-risk systems",
+      "summary": "US federal high-value assets move to PQC key establishment (EO 14412), EU high-risk systems migrate and may no longer rely on classical public-key cryptography alone, CNSA 2.0-incapable NSS equipment is phased out, the FAR contractor FIPS rule takes effect, and Canada requires RSA of 3072 bits or more. NIST deprecates quantum-vulnerable algorithms after 2030.",
+      "action": "Every high-risk TLS endpoint negotiates hybrid ML-KEM by default.",
+      "sources": [
+        {
+          "title": "Executive Order 14412, Securing the Nation Against Advanced Cryptographic Attacks",
+          "url": "https://www.whitehouse.gov/presidential-actions/2026/06/securing-the-nation-against-advanced-cryptographic-attacks/",
+          "published": "2026-06-22",
+          "verified": true
+        },
+        {
+          "title": "EU Coordinated Implementation Roadmap for the transition to PQC",
+          "url": "https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography",
+          "published": "2025-06-23",
+          "verified": true
+        },
+        {
+          "title": "NSA, CNSA 2.0 and Quantum Computing FAQ v2.2",
+          "url": "https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0__FAQ_v2.2.PDF",
+          "published": "2026-10-01",
+          "verified": true
+        },
+        {
+          "title": "Canadian Centre for Cyber Security, ITSP.40.111 v5",
+          "url": "https://www.cyber.gc.ca/en/guidance/cryptographic-algorithms-unclassified-protected-protected-b-information-itsp40111",
+          "published": "2026-05-29",
+          "verified": true
+        },
+        {
+          "title": "NIST IR 8547 (final), Transition to Post-Quantum Cryptography Standards",
+          "url": "https://csrc.nist.gov/pubs/ir/8547/final",
+          "published": "2026-10-21",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "uk-priority-migration",
+      "date": "2031-01-01",
+      "approximate": false,
+      "actor": "UK NCSC",
+      "category": "deadline",
+      "jurisdiction": "UK",
+      "title": "UK: highest-priority migration activities complete",
+      "summary": "NCSC expects the highest-priority PQC migration actions done by 2031-01-01.",
+      "action": "Finish migrating your most sensitive systems.",
+      "sources": [
+        {
+          "title": "NCSC advises urgent action on migration to post-quantum cryptography",
+          "url": "https://www.ncsc.gov.uk/news/ncsc-advises-urgent-action-on-migration-to-post-quantum-cryptography",
+          "published": "2026-12-02",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "deadline-2031-signatures",
+      "date": "2031-12-31",
+      "approximate": false,
+      "actor": "US federal government, NSA, Canada",
+      "category": "deadline",
+      "jurisdiction": "global",
+      "title": "Post-quantum signatures for high-value systems; CNSA 2.0 mandated",
+      "summary": "US federal high-value assets move to PQC signatures (EO 14412), CNSA 2.0 is mandated for NSS, and Canada's high-priority systems complete migration.",
+      "action": "Have ML-DSA (or a hybrid) in your PKI and code signing.",
+      "sources": [
+        {
+          "title": "Executive Order 14412, Securing the Nation Against Advanced Cryptographic Attacks",
+          "url": "https://www.whitehouse.gov/presidential-actions/2026/06/securing-the-nation-against-advanced-cryptographic-attacks/",
+          "published": "2026-06-22",
+          "verified": true
+        },
+        {
+          "title": "NSA, CNSA 2.0 and Quantum Computing FAQ v2.2",
+          "url": "https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0__FAQ_v2.2.PDF",
+          "published": "2026-10-01",
+          "verified": true
+        },
+        {
+          "title": "Canadian Centre for Cyber Security, ITSM.40.001 roadmap",
+          "url": "https://www.cyber.gc.ca/sites/default/files/itsm.40.001-e.pdf",
+          "published": "2025-06-23",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "deadline-2035",
+      "date": "2035-12-31",
+      "approximate": true,
+      "actor": "NIST, NSA, UK, EU, Canada",
+      "category": "deadline",
+      "jurisdiction": "global",
+      "title": "Quantum-vulnerable public-key algorithms disallowed",
+      "summary": "NIST disallows RSA, ECDSA, EdDSA and classical Diffie-Hellman after 2035, NSM-10's national goal is reached, and the UK, EU and Canada expect full migration. Canada phases out EdDSA and ECDSA without a PQ companion.",
+      "action": "No classical-only public-key cryptography anywhere.",
+      "sources": [
+        {
+          "title": "NIST IR 8547 (final), Transition to Post-Quantum Cryptography Standards",
+          "url": "https://csrc.nist.gov/pubs/ir/8547/final",
+          "published": "2026-10-21",
+          "verified": true
+        },
+        {
+          "title": "NCSC advises urgent action on migration to post-quantum cryptography",
+          "url": "https://www.ncsc.gov.uk/news/ncsc-advises-urgent-action-on-migration-to-post-quantum-cryptography",
+          "published": "2026-12-02",
+          "verified": true
+        },
+        {
+          "title": "EU Coordinated Implementation Roadmap for the transition to PQC",
+          "url": "https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography",
+          "published": "2025-06-23",
+          "verified": true
+        },
+        {
+          "title": "Canadian Centre for Cyber Security, ITSM.40.001 roadmap",
+          "url": "https://www.cyber.gc.ca/sites/default/files/itsm.40.001-e.pdf",
+          "published": "2025-06-23",
+          "verified": true
+        },
+        {
+          "title": "Canadian Centre for Cyber Security, ITSP.40.111 v5",
+          "url": "https://www.cyber.gc.ca/en/guidance/cryptographic-algorithms-unclassified-protected-protected-b-information-itsp40111",
+          "published": "2026-05-29",
+          "verified": true
+        }
+      ]
+    }
+  ],
+  "standards": [
+    {
+      "id": "fips-203",
+      "name": "FIPS 203, ML-KEM",
+      "body": "NIST",
+      "published": "2024-08-13",
+      "summary": "Module-lattice key encapsulation (ML-KEM-512, 768, 1024). The basis of every post-quantum TLS key exchange.",
+      "url": "https://csrc.nist.gov/pubs/fips/203/final"
+    },
+    {
+      "id": "fips-204",
+      "name": "FIPS 204, ML-DSA",
+      "body": "NIST",
+      "published": "2024-08-13",
+      "summary": "Module-lattice digital signatures (ML-DSA-44, 65, 87). The general-purpose post-quantum signature.",
+      "url": "https://csrc.nist.gov/pubs/fips/204/final"
+    },
+    {
+      "id": "fips-205",
+      "name": "FIPS 205, SLH-DSA",
+      "body": "NIST",
+      "published": "2024-08-13",
+      "summary": "Stateless hash-based signatures. Conservative security assumptions, large signatures. Not approved for US NSS.",
+      "url": "https://csrc.nist.gov/pubs/fips/205/final"
+    },
+    {
+      "id": "sp-800-208",
+      "name": "SP 800-208, LMS and XMSS",
+      "body": "NIST",
+      "published": "2020-10-29",
+      "summary": "Stateful hash-based signatures, preferred by CNSA 2.0 for firmware and software signing.",
+      "url": "https://csrc.nist.gov/pubs/sp/800/208/final"
+    },
+    {
+      "id": "sp-800-227",
+      "name": "SP 800-227, Recommendations for Key-Encapsulation Mechanisms",
+      "body": "NIST",
+      "published": "2025-09-18",
+      "summary": "How to use a KEM safely: hybrid combiners, key confirmation, and keeping shared secrets out of logs.",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-227.pdf"
+    },
+    {
+      "id": "ir-8547",
+      "name": "NIST IR 8547, Transition to Post-Quantum Cryptography Standards",
+      "body": "NIST",
+      "published": "2026-10-21",
+      "summary": "Deprecates quantum-vulnerable public-key algorithms after 2030 and disallows them after 2035. Names ML-KEM-768 as the default.",
+      "url": "https://csrc.nist.gov/pubs/ir/8547/final"
+    },
+    {
+      "id": "rfc-10024",
+      "name": "RFC 10024, Hybrid ML-KEM key agreement for TLS 1.3",
+      "body": "IETF",
+      "published": "2026-08",
+      "summary": "X25519MLKEM768 (0x11EC), SecP256r1MLKEM768 (0x11EB) and SecP384r1MLKEM1024 (0x11ED).",
+      "url": "https://datatracker.ietf.org/doc/rfc10024/"
+    },
+    {
+      "id": "rfc-9846",
+      "name": "RFC 9846, TLS 1.3",
+      "body": "IETF",
+      "published": "2026-07",
+      "summary": "The current TLS 1.3 specification, replacing RFC 8446.",
+      "url": "https://www.rfc-editor.org/rfc/rfc9846"
+    },
+    {
+      "id": "rfc-10042",
+      "name": "RFC 10042, Hybrid ML-KEM key exchange for SSH",
+      "body": "IETF",
+      "published": "2026-08",
+      "summary": "mlkem768x25519-sha256 and related SSH methods.",
+      "url": "https://www.rfc-editor.org/rfc/rfc10042"
+    },
+    {
+      "id": "rfc-9964",
+      "name": "RFC 9964, ML-DSA for JOSE and COSE",
+      "body": "IETF",
+      "published": "2026-05",
+      "summary": "Key type AKP, algorithms ML-DSA-44, 65 and 87, seed-only private keys, empty signing context.",
+      "url": "https://www.rfc-editor.org/rfc/rfc9964"
+    },
+    {
+      "id": "rfc-9881",
+      "name": "RFC 9881, ML-DSA in X.509",
+      "body": "IETF",
+      "published": "2025-10",
+      "summary": "Algorithm identifiers and encodings for ML-DSA keys and signatures in certificates and CRLs.",
+      "url": "https://www.rfc-editor.org/rfc/rfc9881"
+    },
+    {
+      "id": "rfc-9882",
+      "name": "RFC 9882, ML-DSA in CMS",
+      "body": "IETF",
+      "published": "2025-10",
+      "summary": "ML-DSA signatures in the Cryptographic Message Syntax (S/MIME, signed envelopes).",
+      "url": "https://www.rfc-editor.org/rfc/rfc9882"
+    },
+    {
+      "id": "rfc-9151",
+      "name": "RFC 9151, CNSA 1.0 profile for TLS and DTLS",
+      "body": "IETF",
+      "published": "2022-04",
+      "summary": "The classical CNSA suite profile (P-384, RSA-3072, AES-256, SHA-384), the interim fallback.",
+      "url": "https://www.rfc-editor.org/rfc/rfc9151"
+    },
+    {
+      "id": "cnsa2-tls-profile",
+      "name": "draft-becker-cnsa2-tls-profile, CNSA 2.0 profile for TLS 1.3",
+      "body": "IETF (individual draft)",
+      "published": "2026",
+      "summary": "TLS 1.3 only, pure ML-KEM-1024 key establishment and ML-DSA-87 signatures. No IETF standing yet.",
+      "url": "https://datatracker.ietf.org/doc/draft-becker-cnsa2-tls-profile/"
+    },
+    {
+      "id": "cnsa-2",
+      "name": "CNSA 2.0 (CNSSP 15, 2025)",
+      "body": "NSA / CNSS",
+      "published": "2025-03-04",
+      "summary": "AES-256, ML-KEM-1024, ML-DSA-87, SHA-384/512, LMS and XMSS. Binding for US National Security Systems.",
+      "url": "https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0__FAQ_v2.2.PDF"
+    },
+    {
+      "id": "cabf-sc081",
+      "name": "CA/Browser Forum ballot SC-081v3",
+      "body": "CA/Browser Forum",
+      "published": "2025-04-11",
+      "summary": "Public TLS certificate lifetime falls to 200, 100 and finally 47 days by 2029-03-15.",
+      "url": "https://cabforum.org/working-groups/server/ballots/"
+    },
+    {
+      "id": "apple-root-program-2-1",
+      "name": "Apple Root Program policy v2.1",
+      "body": "Apple",
+      "published": "2026-12-10",
+      "summary": "Bans P-256 subordinate CAs, P-256 subscriber signing from 2027-01-15, blocks all P-256 CAs on 2027-03-15.",
+      "url": "https://github.com/apple/apple-root-program/commit/cd39a393402bfaab4c14a982fffab7a03e223b62"
+    }
+  ],
+  "faq": [
+    {
+      "q": "What does post-quantum ready mean for a website?",
+      "a": "Two things. Its TLS key exchange uses a hybrid ML-KEM group such as X25519MLKEM768, so recorded traffic cannot be decrypted later by a quantum computer (harvest now, decrypt later). And its certificate chain avoids keys that browsers are about to distrust, such as ECDSA P-256 certificate authorities after 2027-03-15. Post-quantum certificates for public TLS are not available yet, so today the certificate part is about staying trusted and keeping renewal automated."
+    },
+    {
+      "q": "What is X25519MLKEM768?",
+      "a": "A hybrid TLS 1.3 key exchange group (codepoint 0x11EC, RFC 10024) that combines classical X25519 with ML-KEM-768 from FIPS 203. The session stays secure as long as either component holds. Chrome, Edge, Firefox, Safari on OS 26, Go 1.24, OpenSSL 3.5 and Node 24 offer it by default."
+    },
+    {
+      "q": "What happens on 2027-03-15?",
+      "a": "Chrome, Edge, WebView2 and every Apple platform stop trusting TLS certificate chains that pass through an ECDSA P-256 certificate authority. A P-256 leaf key is still fine; the rule is about the CA keys. The same day the maximum public certificate lifetime drops to 100 days."
+    },
+    {
+      "q": "Is RSA-2048 quantum-safe?",
+      "a": "No. No classical public-key algorithm is: RSA, ECDSA and EdDSA all fall to a large quantum computer. RSA-2048 certificates remain trusted by browsers for now, and NIST deprecates such algorithms after 2030 and disallows them after 2035. Switching an RSA-2048 leaf to P-384 hedges against classical attacks on 256-bit curves but does not add quantum safety."
+    },
+    {
+      "q": "Do I need a post-quantum certificate today?",
+      "a": "No, and you cannot get one for public TLS yet. Browsers will move to Merkle Tree Certificates through a separate root program rather than putting ML-DSA X.509 certificates in the main store. What you need today is hybrid ML-KEM key exchange, a chain without P-256 CAs, and fully automated renewal."
+    },
+    {
+      "q": "What did the December 2026 NSA advisory change?",
+      "a": "Advisory PP-26-4956 told National Security System owners to accelerate the PQC transition immediately, in six ordered actions starting with a cryptographic inventory and TLS 1.3 with post-quantum key exchange. It set no new deadline. The existing CNSA 2.0 dates (new acquisitions from 2027-01-01, mandated from 2031-12-31) still apply."
+    },
+    {
+      "q": "Are ML-KEM and ML-DSA still safe after the November 2026 lattice research?",
+      "a": "Yes, per the Cryptography Incident Review Group and NIST. The AI-found quantum algorithm against structured lattices needs vastly more computation than the best known attacks on ML-KEM and ML-DSA, and there is no classical improvement. The recommendation is to keep migrating, prefer hybrids and higher parameter sets, and design for agility."
+    },
+    {
+      "q": "What is CNSA 2.0 and does it apply to me?",
+      "a": "The NSA's Commercial National Security Algorithm Suite 2.0: AES-256, ML-KEM-1024, ML-DSA-87, SHA-384/512, LMS and XMSS. It is binding only for US National Security Systems and their vendors. For TLS its strength level is the SecP384r1MLKEM1024 hybrid or pure ML-KEM-1024. Most public websites only need X25519MLKEM768."
+    },
+    {
+      "q": "How do I enable post-quantum TLS on my server?",
+      "a": "Use a TLS stack that supports X25519MLKEM768: OpenSSL 3.5 or later (nginx, Apache, HAProxy built against it), BoringSSL, Go 1.24 or later, Node 24, Caddy, or a CDN or cloud load balancer that enables it (Cloudflare, Google Cloud, AWS and others do). Then check that a TLS 1.3 handshake lands on group 0x11EC."
+    },
+    {
+      "q": "Which deadlines matter most?",
+      "a": "2027-03-15 (browser distrust of P-256 CAs and 100-day certificates), 2029-03-15 (47-day certificates), 2030-12-31 (post-quantum key establishment for high-risk systems in the US and EU), 2031-12-31 (post-quantum signatures and CNSA 2.0 mandated) and 2035 (classical public-key algorithms disallowed)."
+    }
+  ]
+}

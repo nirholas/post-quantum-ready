@@ -1,0 +1,85 @@
+# Post-Quantum Ready
+
+> Live TLS 1.3 handshake probe and X.509 certificate chain inspector scoring public websites on post-quantum readiness, based solely on observable wire-level checks.
+
+- Site: https://post-quantum-ready.nirholas.workers.dev (redirects from post-quantum-ready.nirholas.workers.dev, .dev, and .org)
+- Source (MIT): https://github.com/nirholas/post-quantum-ready
+- Streamable HTTP MCP server: https://post-quantum-ready.nirholas.workers.dev/mcp
+- Public JSON API: https://post-quantum-ready.nirholas.workers.dev/api/v1/check?domain=cloudflare.com
+
+## When to use this
+
+Use Post-Quantum Ready when you need live wire-level verification of whether a public website or API endpoint negotiates hybrid post-quantum TLS key exchange (X25519MLKEM768 or another standardized NIST ML-KEM group) and whether its presented X.509 certificate chain is ready for browser and cryptographic transitions.
+
+Best-fit agent tasks:
+- Auditing domains a project serves or depends on for X25519MLKEM768 (RFC 10024 / FIPS 203) support.
+- Detecting deprecated TLSv1.0 or TLSv1.1 acceptance and non-forward-secret static RSA key exchange (TLS_RSA_WITH_*).
+- Identifying certificate chains that rely on ECDSA P-256 intermediate or root CAs ahead of Chrome and Apple's March 15, 2027 distrust deadline (and Apple's January 15, 2027 subscriber signing ban).
+- Checking leaf certificate lifetimes against the CA/Browser Forum schedule (200 days in 2026, 100 days in March 2027, 47 days in 2029).
+
+How to call it:
+- Preferred for MCP clients: connect via Streamable HTTP (no credentials) to `https://post-quantum-ready.nirholas.workers.dev/mcp` and call `check_domain` with `{"domain": "example.com"}`. Use `get_scoring_methodology` for the rubric and `get_developer_docs` for integration details.
+- Preferred for scripts and curl: call `GET https://post-quantum-ready.nirholas.workers.dev/api/v1/check?domain=example.com`.
+- Token-light page reading: send `Accept: text/markdown` to any public page (`/`, `/docs`, `/methodology`, `/about`, `/contact`, `/privacy`).
+
+Do not use this service to probe private/internal hosts, localhost, or raw IP addresses (all are blocked by SSRF protection), and do not treat a score as a formal compliance certification.
+
+## Main pages and discovery endpoints
+
+- [Web app and live scanner](https://post-quantum-ready.nirholas.workers.dev/)
+- [Developer docs (MCP and REST API)](https://post-quantum-ready.nirholas.workers.dev/docs)
+- [100-point scoring methodology](https://post-quantum-ready.nirholas.workers.dev/methodology)
+- [About](https://post-quantum-ready.nirholas.workers.dev/about)
+- [Contact and bug reports](https://post-quantum-ready.nirholas.workers.dev/contact)
+- [Privacy policy](https://post-quantum-ready.nirholas.workers.dev/privacy)
+- [Pricing (free and open source)](https://post-quantum-ready.nirholas.workers.dev/pricing.md)
+- [Agent instructions](https://post-quantum-ready.nirholas.workers.dev/agents.md)
+- [Streamable HTTP MCP server](https://post-quantum-ready.nirholas.workers.dev/mcp)
+- [MCP AI Catalog](https://post-quantum-ready.nirholas.workers.dev/.well-known/ai-catalog.json)
+- [MCP server card](https://post-quantum-ready.nirholas.workers.dev/mcp/server-card)
+- [Well-known MCP server card](https://post-quantum-ready.nirholas.workers.dev/.well-known/mcp/server-card.json)
+- [MCP Registry manifest](https://post-quantum-ready.nirholas.workers.dev/server.json)
+- [Agent skills discovery index](https://post-quantum-ready.nirholas.workers.dev/.well-known/agent-skills/index.json)
+- [OpenAPI 3.1 specification](https://post-quantum-ready.nirholas.workers.dev/openapi.json)
+- [RFC 9727 API catalog](https://post-quantum-ready.nirholas.workers.dev/.well-known/api-catalog)
+- [XML sitemap](https://post-quantum-ready.nirholas.workers.dev/sitemap.xml)
+
+## Scoring summary (100 points)
+
+Total Score = Traffic Encryption (0-60) + Certificates (0-40)
+
+### Traffic Encryption (60 points)
+- Key exchange (45 pts):
+  - Standardized NIST ML-KEM hybrid (X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024) or pure ML-KEM (MLKEM512/768/1024): 45
+  - Legacy draft X25519Kyber768Draft00: 30
+  - Larger classical interim curves (P-384, P-521): 18
+  - Classical 256-bit ECC (X25519, P-256) or other classical/non-PFS: 0
+- Protocol, minimum TLS version, and forward secrecy (15 pts):
+  - TLSv1.3 with TLSv1.2+ minimum (TLS 1.0/1.1 disabled): 15
+  - TLSv1.3 with deprecated TLS 1.0 or 1.1 still accepted: 5 (-10 pt penalty)
+  - TLSv1.2 with ECDHE forward secrecy (TLSv1.2 min): 8 (0 if TLS 1.0/1.1 enabled)
+  - Older TLS or non-PFS only: 0
+- Also probes whether static non-forward-secret RSA key exchange (TLS_RSA_WITH_*) is accepted on TLS 1.2.
+
+### Certificates (40 points)
+- Algorithm strength and Chrome / Apple CA trust (28 pts):
+  - Full post-quantum chain (ML-DSA / SLH-DSA): 28
+  - Strong classical interim (P-384, P-521, RSA-3072+): 24
+  - Classical RSA-2048: 18
+  - Non-CNSA ECC / EdDSA leaf under non-P-256 CA (ECDSA P-256 leaf, Ed25519, Ed448): 2
+  - Chains to an ECDSA P-256 CA (intermediate or terminating root): 0 (forfeits lifetime bonus for 0/40 total ahead of Chrome and Apple's March 15, 2027 P-256 CA distrust and Apple's January 15, 2027 P-256 CA subscriber signing ban; caps grade at F on/after March 15, 2027)
+  - Weak (RSA < 2048, SHA-1/MD5), expired, or untrusted chain: 0-4 (0 if expired/untrusted, no lifetime bonus)
+- Certificate lifetime (proxy for automated rotation readiness, 12 pts, valid non-P-256-CA chains only):
+  - <= 100 days (March 2027 CA/B Forum limit): 12
+  - 101-200 days (current 2026 CA/B Forum limit): 8
+  - 201-400 days: 4
+  - > 400 days: 0
+
+### Grades
+- A+ (97-100): Reserved for full ML-KEM + post-quantum certificate chains. Not yet reachable on the public WebPKI; browsers target Merkle Tree Certificates starting around Q3 2027.
+- A (88-96): Highest grade achievable on the public web today (ML-KEM + TLSv1.2+ min + P-384/RSA-3072+ or short-lived RSA-2048).
+- A- (82-87), B+ (75-81), B (65-74), C (50-64), D (35-49), F (0-34, or any P-256 CA chain on/after March 15, 2027).
+
+## Caching and rate limits
+- Public agent endpoints (`/mcp` and `/api/v1/check`) allow 60 requests per IP per 60 seconds and return IETF `RateLimit-Policy` and `RateLimit` headers.
+- Errors on `/api/v1/check` follow RFC 9457 `application/problem+json`.

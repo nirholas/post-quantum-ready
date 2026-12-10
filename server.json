@@ -1,0 +1,37 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.nirholas/post-quantum-ready",
+  "title": "Post-Quantum Ready",
+  "description": "Grade any website's post-quantum TLS (ML-KEM) and certificates, plus PQ migration deadlines.",
+  "version": "1.1.0",
+  "websiteUrl": "https://post-quantum-ready.nirholas.workers.dev/",
+  "repository": {
+    "url": "https://github.com/nirholas/post-quantum-ready",
+    "source": "github",
+    "subfolder": "cli"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "post-quantum-ready",
+      "version": "1.1.0",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp"
+        }
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://post-quantum-ready.nirholas.workers.dev/mcp"
+    }
+  ]
+}
