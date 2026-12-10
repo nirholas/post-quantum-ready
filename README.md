@@ -82,6 +82,12 @@ Prompt: `audit_post_quantum_readiness` audits a list of domains end to end.
 ```
 Shows your live grade and score, refreshed hourly.
 
+Embed a live report card in any page:
+```html
+<iframe src="https://postquantumready.dev/embed/yourdomain.com" width="380" height="170" style="border:0" loading="lazy"></iframe>
+```
+Every report page also has one-click sharing (X, LinkedIn, Bluesky, Reddit, Hacker News), a downloadable social card PNG (`/og/yourdomain.com`) and copy-ready badge and embed snippets.
+
 ### 5. REST API
 ```bash
 curl "https://postquantumready.dev/api/v1/check?domain=cloudflare.com"

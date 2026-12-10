@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { Check, ChevronDown, Copy, Loader2 } from "lucide-react";
+import { SharePanel } from "@/components/share-panel";
 import type { PillarStatus, SiteScoreReport } from "@/lib/scoring";
 import { MCP_URL, UPSTREAM_REPO_URL } from "@/lib/site-content";
 import { ProviderMark } from "@/components/provider-logo";
@@ -1130,6 +1131,8 @@ export function Scanner({
               <LinkedCopy text={report.summary} />
             </p>
           </section>
+
+          <SharePanel report={report} />
 
           {/* Shared-scale Square Score Bars */}
           <section className="mt-8 grid grid-cols-1 gap-4 border-t border-[#eaeaea] pt-6 sm:grid-cols-2 sm:gap-8">

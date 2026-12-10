@@ -17,8 +17,13 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        source: "/(.*)",
+        source: "/((?!embed/).*)",
         headers: SECURITY_HEADERS,
+      },
+      {
+        // Report cards are meant to be framed by any site.
+        source: "/embed/:path*",
+        headers: SECURITY_HEADERS.filter((h) => h.key !== "X-Frame-Options"),
       },
     ];
   },

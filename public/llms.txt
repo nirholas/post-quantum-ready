@@ -90,6 +90,7 @@ Total Score = Traffic Encryption (0-60) + Certificates (0-40)
 ## Integrations
 - [Full site as one file](https://postquantumready.dev/llms-full.txt): every page in Markdown.
 - README badge: `https://postquantumready.dev/api/v1/badge?domain=example.com` returns an SVG with the live grade.
+- Embeddable report card: `<iframe src="https://postquantumready.dev/embed/example.com" width="380" height="170">`. Social card PNG: `/og/example.com`.
 - Claude Code plugin: `/plugin marketplace add nirholas/post-quantum-ready` then `/plugin install post-quantum-ready@post-quantum-ready` (MCP tools plus the audit skill).
 - Gemini CLI extension: `gemini extensions install https://github.com/nirholas/post-quantum-ready`.
 - Agent skill: [SKILL.md](https://github.com/nirholas/post-quantum-ready/blob/main/skills/post-quantum-ready/SKILL.md), also at `/.well-known/agent-skills/index.json`.
