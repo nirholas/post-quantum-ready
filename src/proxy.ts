@@ -11,6 +11,11 @@ const BYPASS_EXACT = new Set([
   "/pricing.md",
   "/og.png",
   "/favicon.ico",
+  "/icon.svg",
+  "/apple-icon.png",
+  "/icon-192.png",
+  "/icon-512.png",
+  "/manifest.webmanifest",
 ]);
 
 interface MediaRange {
@@ -152,6 +157,6 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|api/|mcp|og/|\\.well-known/|favicon\\.ico|og\\.png|robots\\.txt|sitemap\\.xml|llms\\.txt|agents\\.md|pricing\\.md|server\\.json|openapi\\.json).*)",
+    "/((?!_next/static|_next/image|api/|mcp|og/|\\.well-known/|favicon\\.ico|icon\\.svg|apple-icon\\.png|icon-\\d+\\.png|manifest\\.webmanifest|og\\.png|robots\\.txt|sitemap\\.xml|llms\\.txt|agents\\.md|pricing\\.md|server\\.json|openapi\\.json).*)",
   ],
 };
