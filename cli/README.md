@@ -6,6 +6,7 @@ Is your website ready for quantum computers? `post-quantum-ready` is a command l
 - **Certificate chain audit.** Reads the leaf, intermediates and root: key type and size, signature algorithm, lifetime, and the ECDSA P-256 CA distrust that Chrome and Apple enforce on 2027-03-15.
 - **Legacy protocol checks.** Detects TLS 1.0 and 1.1, and static RSA key exchange on TLS 1.2.
 - **CI gate.** `--min-grade` and `--min-score` turn it into a pass or fail check with exit code 1.
+- **Code scanner.** `post-quantum-ready code .` finds quantum-vulnerable crypto in your source and config with file and line, and exits 1 when something needs fixing.
 - **MCP server.** `post-quantum-ready mcp` exposes the scanner to Claude, Cursor, VS Code and any other MCP client over stdio.
 - **Zero runtime dependencies.** One bundled file. Node.js 20 or newer. Probes run from your machine, so you can scan staging hosts and corporate egress paths that a hosted scanner cannot reach.
 
@@ -18,7 +19,7 @@ npx post-quantum-ready example.com
 Scan several hosts at once (four run in parallel):
 
 ```bash
-npx post-quantum-ready google.com three.ws cloudflare.com
+npx post-quantum-ready google.com github.com cloudflare.com
 ```
 
 Install globally if you prefer. Both `post-quantum-ready` and the short alias `pq-ready` are installed:
@@ -30,20 +31,21 @@ pq-ready example.com
 
 ## Sample output
 
-Real output from `npx post-quantum-ready three.ws google.com`:
+Real output from `npx post-quantum-ready postquantumready.dev google.com`:
 
 ```text
-three.ws  90/100  A  Post-quantum traffic, classical certificates
+postquantumready.dev  96/100  A  Post-quantum traffic, classical certificates
   Key exchange  X25519MLKEM768 (0x11ec)
   TLS           TLSv1.3, minimum accepted TLSv1.2
-  Certificates  Classical RSA-2048
-  Chain         leaf RSA-2048 > intermediate RSA-2048 > root RSA-4096
-  Leaf          three.ws, 42 days remaining
-  Provider      Google
+  Certificates  Strong classical interim
+  Chain         leaf ECDSA P-384 > intermediate ECDSA P-384 > root ECDSA P-384 > root ECDSA P-384 > root RSA-4096
+  Leaf          postquantumready.dev, 90 days remaining
+  Provider      Cloudflare
   Next steps
-    next  Consider RSA-3072 or P-384 certificates
     good  Traffic encryption is post-quantum ready
-  https://postquantumready.dev/three.ws
+    good  Strong interim certificate posture
+    good  Offer ML-KEM-1024 if you serve CNSA 2.0 customers
+  https://postquantumready.dev/postquantumready.dev
 
 google.com  50/100  C  Post-quantum traffic, P-256 CA losing Chrome & Apple trust
   Key exchange  X25519MLKEM768 (0x11ec)
@@ -84,6 +86,20 @@ Output is colored on a terminal and plain when piped. `NO_COLOR` and `--no-color
 | 3 | Every domain failed to probe (DNS failure, no TLS on 443, blocked target, timeout). |
 
 Private, loopback, link-local and raw IP targets are rejected before any packet is sent.
+
+## Scan your code
+
+The TLS grade covers the wire. `code` covers what you ship: classical key exchange and public-key encryption (ECDH, X25519, NaCl and libsodium boxes, RSA-OAEP, ECIES), TLS settings that block ML-KEM, runtimes without ML-KEM (Node images before 22.20 and 24.5, Go before 1.24, distro OpenSSL 3.0), weak symmetric crypto and classical signatures, across JS, TS, Python, Go, Rust, Dockerfiles and server configs.
+
+```bash
+npx post-quantum-ready code                          # current folder
+npx post-quantum-ready code services/api web         # several folders
+npx post-quantum-ready code github:owner/repo#main   # any public GitHub repo
+npx post-quantum-ready code . --json                 # machine readable
+npx post-quantum-ready code . --strict               # also fail on classical signatures
+```
+
+Verdicts: `fix` (exit 1), `plan` (classical signatures only), `chain-only` (blockchain keys only), `none`. Vendored libraries, `node_modules` and minified bundles are skipped. Mark a deliberate exception with `pq-allow: <reason>` on the line, or `pq-allow-file: <reason>` in the first five lines of a file.
 
 ## Use it in CI
 

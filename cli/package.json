@@ -1,7 +1,7 @@
 {
   "name": "post-quantum-ready",
-  "version": "1.1.1",
-  "description": "Post-quantum TLS scanner and MCP server. Check any website for ML-KEM (X25519MLKEM768) key exchange, audit its X.509 certificate chain, and grade it against CNSA 2.0 from your terminal, CI, or an AI agent.",
+  "version": "1.2.0",
+  "description": "Post-quantum readiness scanner and MCP server. Check any website for ML-KEM (X25519MLKEM768) key exchange and its X.509 chain, and scan source code for quantum-vulnerable crypto, from your terminal, CI, or an AI agent.",
   "type": "module",
   "bin": {
     "post-quantum-ready": "dist/cli.mjs",
@@ -47,7 +47,11 @@
     "ai-agent",
     "cli",
     "devsecops",
-    "ci"
+    "ci",
+    "code-scanner",
+    "crypto-inventory",
+    "sast",
+    "static-analysis"
   ],
   "scripts": {
     "build": "node build.mjs",

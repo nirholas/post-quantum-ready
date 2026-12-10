@@ -1,6 +1,6 @@
 {
   "name": "post-quantum-ready",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Grade any website's post-quantum TLS (ML-KEM) and certificates, plus PQ migration deadlines. MCP tools and an audit skill.",
   "author": { "name": "nirholas (nichxbt)", "url": "https://github.com/nirholas" },
   "homepage": "https://postquantumready.dev",
