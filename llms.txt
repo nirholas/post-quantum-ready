@@ -1,0 +1,49 @@
+# Post-Quantum Ready
+
+> Grades any public website on post-quantum readiness: a live TLS 1.3 handshake checks for hybrid ML-KEM key exchange (X25519MLKEM768), server preference and CNSA 2.0 groups, and the X.509 chain, DNSSEC and CAA records are read. Returns a 0 to 100 score, an A+ to F grade and a fix list. Web, CLI, REST API and MCP server.
+
+It also scans source code and config for quantum-vulnerable crypto (classical key exchange, TLS settings that block ML-KEM, runtimes without ML-KEM, weak symmetric crypto, classical signatures) and keeps a sourced dataset of post-quantum deadlines, including the 2027-03-15 P-256 CA distrust. Next.js app and remote MCP server behind a Cloudflare Worker; the `post-quantum-ready` npm package is the CLI and a stdio MCP server. MIT.
+
+## Use it
+
+- Web: https://postquantumready.dev (report pages at /{domain})
+- CLI: `npx post-quantum-ready example.com` (`--json`, `--markdown`, `--min-grade A`); code scan: `npx post-quantum-ready code .`
+- REST: GET https://postquantumready.dev/api/v1/check?domain={domain}
+- Code scan: GET https://postquantumready.dev/api/v1/scan-repo?repo={owner}/{repo}
+- Deadlines: GET https://postquantumready.dev/api/v1/research
+- Badge: https://postquantumready.dev/api/v1/badge?domain={domain}
+- OpenAPI 3.1: https://postquantumready.dev/openapi.json
+
+## For AI agents
+
+- Remote MCP server (Streamable HTTP, no auth): https://postquantumready.dev/mcp
+  Tools: check_domain, get_pq_deadlines, get_scoring_methodology, get_developer_docs, scan_repository, scan_source
+- Claude Code: claude mcp add --transport http post-quantum-ready https://postquantumready.dev/mcp
+- Local stdio server: npx -y post-quantum-ready mcp
+- Claude Code plugin: /plugin marketplace add nirholas/post-quantum-ready, then /plugin install post-quantum-ready@post-quantum-ready
+- Site guide for agents: https://postquantumready.dev/llms.txt, https://postquantumready.dev/agents.md
+
+## Docs
+
+- [README](https://github.com/nirholas/post-quantum-ready/blob/HEAD/README.md): usage, scoring and repository map
+- [Use it](https://github.com/nirholas/post-quantum-ready/blob/HEAD/README.md#use-it)
+- [From any AI agent (MCP)](https://github.com/nirholas/post-quantum-ready/blob/HEAD/README.md#3-from-any-ai-agent-mcp)
+- [Scan your code](https://github.com/nirholas/post-quantum-ready/blob/HEAD/README.md#4-scan-your-code)
+- [REST API](https://github.com/nirholas/post-quantum-ready/blob/HEAD/README.md#6-rest-api)
+- [What gets checked](https://github.com/nirholas/post-quantum-ready/blob/HEAD/README.md#what-gets-checked)
+- [For AI agents and crawlers](https://github.com/nirholas/post-quantum-ready/blob/HEAD/README.md#for-ai-agents-and-crawlers)
+- [Run it yourself](https://github.com/nirholas/post-quantum-ready/blob/HEAD/README.md#run-it-yourself)
+- [Repository map](https://github.com/nirholas/post-quantum-ready/blob/HEAD/README.md#repository-map)
+- [Turn on post-quantum TLS by stack](https://github.com/nirholas/post-quantum-ready/blob/HEAD/docs/enable-ml-kem.md)
+- [Post-quantum briefing, December 2026](https://github.com/nirholas/post-quantum-ready/blob/HEAD/docs/post-quantum-briefing-2026-12.md)
+- [Agent skill](https://github.com/nirholas/post-quantum-ready/blob/HEAD/skills/post-quantum-ready/SKILL.md)
+- [CLI README](https://github.com/nirholas/post-quantum-ready/blob/HEAD/cli/README.md)
+- [AGENTS.md](https://github.com/nirholas/post-quantum-ready/blob/HEAD/AGENTS.md): guidance for coding agents
+
+## Project
+
+- [Source](https://github.com/nirholas/post-quantum-ready)
+- [Issues](https://github.com/nirholas/post-quantum-ready/issues)
+- [Homepage](https://postquantumready.dev)
+- [npm package](https://www.npmjs.com/package/post-quantum-ready)
+- [All repositories by nirholas](https://github.com/nirholas/nirholas#readme)
