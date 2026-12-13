@@ -29,7 +29,7 @@
     "@types/three": "^0.187.0",
     "esbuild": "^0.28.2",
     "tailwindcss": "^4.1.8",
-    "typescript": "^5.8.3",
+    "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   },
   "description": "Post-Quantum Ready web app, REST API and remote MCP server.",
