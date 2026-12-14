@@ -1,5 +1,5 @@
 # post-quantum-ready — agent ledger
-Last run: 2026-12-14 · Status: in progress (claimed by the pq-agent-wallets server session)
+Last run: 2026-12-14 · Status: done for now
 
 ## Project
 Post-Quantum Ready grades public websites on post-quantum readiness: a raw TLS 1.3 handshake
@@ -31,6 +31,7 @@ Checked and fine: probes connect to the resolved, checked IP (no rebinding), tar
 - [server] 9512485: P4 + P5 fixed. Blocklist expands IPv6 and covers ::/96, written-out mapped v4, fec0::/10, 100::/64, Teredo, 6to4-wrapped private v4 (35-case test; 10 fail on the old function); one-time warning when production runs without ORIGIN_SHARED_SECRET.
 
 ## Verified
+- [server] Docker (P2): image built from `git archive HEAD` on node:26-slim with the pinned pnpm; container served `/`, `/api/v1/research`, `/openapi.json`, `/llms.txt` with 200.
 - [server] Clean worktree, pnpm 12.26.0 (pinned): `pnpm test` 138 passed, 4 skipped (live probes, LIVE=1 only) before my changes; new tests pass; `pnpm typecheck` (TypeScript 7.0.2 from Dependabot) exit 0.
 - [server] After all fixes: `pnpm test` 175 passed, 4 skipped; `pnpm typecheck` OK; `pnpm build` (Next 16.5.1, Turbopack, TypeScript 7 check) exit 0. Worker and blocklist regression tests fail on the old code.
 
