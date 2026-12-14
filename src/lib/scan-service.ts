@@ -133,9 +133,20 @@ function timingSafeEqualString(a: string, b: string): boolean {
  * sends ORIGIN_SHARED_SECRET in X-Origin-Auth; without a configured secret (local dev, self-hosted
  * behind your own proxy) every request is treated as coming from a trusted front end.
  */
+let warnedNoSecret = false;
+
 export function isFromTrustedEdge(request: NextRequest | Request): boolean {
   const secret = process.env.ORIGIN_SHARED_SECRET;
-  if (!secret) return true;
+  if (!secret) {
+    if (process.env.NODE_ENV === "production" && !warnedNoSecret) {
+      warnedNoSecret = true;
+      console.warn(
+        "ORIGIN_SHARED_SECRET is unset: client-IP headers are trusted from every caller, so rate limits can be spoofed. " +
+          "Set it on the container and the Worker, or leave it unset only behind a proxy you control."
+      );
+    }
+    return true;
+  }
   const presented = request.headers.get("x-origin-auth") ?? "";
   return timingSafeEqualString(presented, secret);
 }

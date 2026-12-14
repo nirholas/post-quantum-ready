@@ -143,8 +143,26 @@ const HRR_RANDOM = Buffer.from(
   "hex"
 );
 
+/** Eight 16-bit groups of an IPv6 address, or null if it is not one. */
+function ipv6Groups(ip: string): number[] | null {
+  if (!net.isIPv6(ip)) return null;
+  let text = ip.toLowerCase().replace(/%.*$/, "");
+  const dotted = /(\d+\.\d+\.\d+\.\d+)$/.exec(text);
+  if (dotted) {
+    const [a, b, c, d] = dotted[1].split(".").map(Number);
+    text = text.slice(0, -dotted[1].length) + `${((a << 8) | b).toString(16)}:${((c << 8) | d).toString(16)}`;
+  }
+  const [head, tail] = text.split("::");
+  const h = head ? head.split(":") : [];
+  const t = tail !== undefined && tail !== "" ? tail.split(":") : [];
+  const parts = tail === undefined ? h : [...h, ...Array(8 - h.length - t.length).fill("0"), ...t];
+  return parts.map((p) => parseInt(p, 16));
+}
+
+const v4FromGroups = (hi: number, lo: number) => `${hi >> 8}.${hi & 0xff}.${lo >> 8}.${lo & 0xff}`;
+
 // SSRF protection: reject private, loopback, link-local, NAT64, documentation, multicast, and reserved IPs
-function isPrivateOrReservedIp(ip: string): boolean {
+export function isPrivateOrReservedIp(ip: string): boolean {
   if (net.isIPv4(ip)) {
     const parts = ip.split(".").map(Number);
     const [a, b, c] = parts;
@@ -177,6 +195,14 @@ function isPrivateOrReservedIp(ip: string): boolean {
       const v4 = normalized.slice(7);
       return isPrivateOrReservedIp(v4);
     }
+    const g = ipv6Groups(normalized);
+    if (!g) return true;
+    if (g.slice(0, 6).every((x) => x === 0)) return true; // ::/96 IPv4-compatible (deprecated) and ::
+    if (g.slice(0, 5).every((x) => x === 0) && g[5] === 0xffff) return isPrivateOrReservedIp(v4FromGroups(g[6], g[7]));
+    if ((g[0] & 0xffc0) === 0xfec0) return true; // site-local fec0::/10 (deprecated)
+    if (g[0] === 0x0100 && g[1] === 0 && g[2] === 0 && g[3] === 0) return true; // discard 100::/64
+    if (g[0] === 0x2001 && g[1] === 0) return true; // Teredo 2001::/32 tunnels
+    if (g[0] === 0x2002) return isPrivateOrReservedIp(v4FromGroups(g[1], g[2])); // 6to4 wraps an IPv4
     return false;
   }
   return true;
