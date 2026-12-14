@@ -25,3 +25,30 @@ describe("edge worker redirects", () => {
     expect(api.status).not.toBe(301);
   });
 });
+
+describe("edge worker proxying", () => {
+  // Regression: the target used to be new URL(pathname + search, origin), so a path starting
+  // with "//" was a protocol-relative URL and the Worker sent X-Origin-Auth to another host.
+  it("never sends a request, or the shared secret, to a host other than the origin", async () => {
+    const seen: { url: string; auth: string | null }[] = [];
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const headers = new Headers(init?.headers);
+      seen.push({ url: String(input), auth: headers.get("x-origin-auth") });
+      return new Response("ok", { status: 200 });
+    }) as typeof fetch;
+    try {
+      for (const path of ["//evil.example/steal?x=1", "///evil.example/a", "/\\\\evil.example/a", "/api/v1/check?domain=x.dev"]) {
+        await run(`https://postquantumready.dev${path}`);
+      }
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+    expect(seen.length).toBeGreaterThan(0);
+    for (const { url, auth } of seen) {
+      expect(new URL(url).host).toBe("origin.invalid");
+      expect(auth).toBe("s");
+    }
+    expect(seen.at(-1)?.url).toBe("https://origin.invalid/api/v1/check?domain=x.dev");
+  });
+});

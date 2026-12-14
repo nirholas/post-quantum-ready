@@ -30,7 +30,13 @@ export default {
       return Response.redirect(`https://${env.CANONICAL_HOST}${incoming.pathname}${incoming.search}`, 301);
     }
     const origin = new URL(env.ORIGIN_URL);
-    const target = new URL(incoming.pathname + incoming.search, origin);
+    // Copy the path onto the origin URL instead of resolving it against the origin: a path such
+    // as "//evil.example/x" resolves as a protocol-relative URL to another host, which would
+    // receive X-Origin-Auth (the shared secret) and the client's headers.
+    const target = new URL(origin.href);
+    target.pathname = incoming.pathname;
+    target.search = incoming.search;
+    if (target.host !== origin.host) return problem(400, "Bad request", "The request path is not valid.");
 
     const headers = new Headers(request.headers);
     for (const h of HOP_BY_HOP) headers.delete(h);
