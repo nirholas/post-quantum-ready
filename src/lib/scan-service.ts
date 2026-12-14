@@ -1,3 +1,4 @@
+import { isIPv4, isIPv6 } from "node:net";
 import { NextRequest, NextResponse } from "next/server";
 import { friendlyProbeError, normalizeDomain, probeWebsite } from "@/lib/tls-probe";
 import { scoreProbeResult, type SiteScoreReport } from "@/lib/scoring";
@@ -86,6 +87,31 @@ const RATE_WINDOW_SECONDS = 60;
 const PUBLIC_RATE_LIMIT_MAX = 60;
 const REPO_RATE_LIMIT_MAX = 6;
 const rateBuckets = new Map<string, RateBucket>();
+// Hard ceiling on tracked buckets. Past it, expired buckets are dropped, then the oldest.
+const MAX_RATE_BUCKETS = 50_000;
+
+/**
+ * The unit a client is rate limited as. An IPv6 subscriber normally controls a whole /64 and can
+ * rotate through it freely, so IPv6 addresses share one bucket per /64. IPv4 (and IPv4-mapped
+ * IPv6) addresses are used as they are.
+ */
+export function rateLimitSubject(clientIp: string): string {
+  const ip = clientIp.trim().toLowerCase().replace(/^\[|\]$/g, "").replace(/%.*$/, "");
+  if (isIPv4(ip)) return ip;
+  if (!isIPv6(ip)) return ip;
+  // IPv4-mapped: ::ffff:a.b.c.d, or written out as 0:0:0:0:0:ffff:a.b.c.d.
+  const mapped = /^(?:::|(?:0{1,4}:){5})ffff:(\d+\.\d+\.\d+\.\d+)$/.exec(ip);
+  if (mapped && isIPv4(mapped[1])) return mapped[1];
+  const [head, tail = ""] = ip.split("::");
+  const headParts = head ? head.split(":") : [];
+  const tailParts = ip.includes("::") ? (tail ? tail.split(":") : []) : [];
+  // An embedded dotted quad in the tail counts as two groups.
+  const groups = (parts: string[]) => parts.flatMap((p) => (p.includes(".") ? ["0", "0"] : [p]));
+  const h = groups(headParts);
+  const t = groups(tailParts);
+  const full = ip.includes("::") ? [...h, ...Array(Math.max(0, 8 - h.length - t.length)).fill("0"), ...t] : h;
+  return `${full.slice(0, 4).map((g) => (parseInt(g || "0", 16) || 0).toString(16)).join(":")}::/64`;
+}
 
 export interface RateLimitResult {
   allowed: boolean;
@@ -141,12 +167,17 @@ export function checkRateLimit(clientIp: string, scope: "mcp" | "api" | "web" | 
   // A repository scan downloads and unpacks a whole tarball, so it gets a much smaller quota.
   const RATE_LIMIT_MAX = scope === "repo" ? REPO_RATE_LIMIT_MAX : PUBLIC_RATE_LIMIT_MAX;
   const now = Date.now();
-  const key = `${scope}:${clientIp}`;
+  const key = `${scope}:${rateLimitSubject(clientIp)}`;
 
-  // Prune expired buckets opportunistically to keep memory bounded
-  if (rateBuckets.size > 1000) {
+  // Prune expired buckets opportunistically, and never let the table pass its ceiling: Map
+  // iterates in insertion order, so the first entries are the oldest.
+  if (rateBuckets.size > 1000 && !rateBuckets.has(key)) {
     for (const [k, v] of rateBuckets) {
       if (v.resetAtMs <= now) rateBuckets.delete(k);
+    }
+    for (const k of rateBuckets.keys()) {
+      if (rateBuckets.size < MAX_RATE_BUCKETS) break;
+      rateBuckets.delete(k);
     }
   }
 

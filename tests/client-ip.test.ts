@@ -32,3 +32,27 @@ describe("getClientIp", () => {
     expect(getClientIp(direct)).toBe("198.51.100.20");
   });
 });
+
+describe("rate limit subjects", () => {
+  it("groups an IPv6 /64 into one bucket and keeps IPv4 as is", async () => {
+    const { rateLimitSubject } = await import("@/lib/scan-service");
+    expect(rateLimitSubject("203.0.113.7")).toBe("203.0.113.7");
+    expect(rateLimitSubject("2001:db8:1:2:aaaa::1")).toBe("2001:db8:1:2::/64");
+    expect(rateLimitSubject("2001:0DB8:0001:0002:ffff:ffff:ffff:ffff")).toBe("2001:db8:1:2::/64");
+    expect(rateLimitSubject("2001:db8::1")).toBe("2001:db8:0:0::/64");
+    expect(rateLimitSubject("[2001:db8:1:2::9]")).toBe("2001:db8:1:2::/64");
+    expect(rateLimitSubject("fe80::1%eth0")).toBe("fe80:0:0:0::/64");
+    expect(rateLimitSubject("::ffff:198.51.100.4")).toBe("198.51.100.4");
+    expect(rateLimitSubject("0:0:0:0:0:ffff:198.51.100.4")).toBe("198.51.100.4");
+    expect(rateLimitSubject("anonymous")).toBe("anonymous");
+  });
+
+  // Regression: each address in a /64 used to get its own quota.
+  it("rotating addresses inside one IPv6 /64 does not reset the quota", async () => {
+    const { checkRateLimit } = await import("@/lib/scan-service");
+    let last;
+    for (let i = 1; i <= 7; i++) last = checkRateLimit(`2001:db8:77:88::${i.toString(16)}`, "repo");
+    expect(last?.allowed).toBe(false);
+    expect(checkRateLimit("2001:db8:77:99::1", "repo").allowed).toBe(true);
+  });
+});
