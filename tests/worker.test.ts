@@ -52,3 +52,49 @@ describe("edge worker proxying", () => {
     expect(seen.at(-1)?.url).toBe("https://origin.invalid/api/v1/check?domain=x.dev");
   });
 });
+
+describe("edge worker with the Cloudflare Container binding", () => {
+  it("forwards to the SCANNER Durable Object with the secret, client IP and original path", async () => {
+    const calls: { name: string; url: string; auth: string | null; ip: string | null; method: string; body: string }[] = [];
+    const SCANNER = {
+      getByName(name: string) {
+        return {
+          async fetch(req: Request) {
+            calls.push({
+              name,
+              url: req.url,
+              auth: req.headers.get("x-origin-auth"),
+              ip: req.headers.get("x-client-ip"),
+              method: req.method,
+              body: await req.text(),
+            });
+            return new Response("from container", { status: 200 });
+          },
+        };
+      },
+    };
+    const realFetch = globalThis.fetch;
+    let externalFetches = 0;
+    globalThis.fetch = (async () => {
+      externalFetches++;
+      return new Response("no");
+    }) as typeof fetch;
+    try {
+      const env2 = { CANONICAL_HOST: "postquantumready.dev", ORIGIN_SHARED_SECRET: "s2", SCANNER };
+      const get = await worker.fetch(
+        new Request("https://postquantumready.dev/api/v1/check?domain=x.dev", { headers: { "cf-connecting-ip": "203.0.113.9" } }),
+        env2
+      );
+      expect(await get.text()).toBe("from container");
+      await worker.fetch(new Request("https://postquantumready.dev/mcp", { method: "POST", body: '{"a":1}' }), env2);
+      await worker.fetch(new Request("https://postquantumready.dev//evil.example/x"), env2);
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+    expect(externalFetches).toBe(0);
+    expect(calls.map((c) => c.name)).toEqual(["scanner", "scanner", "scanner"]);
+    expect(calls[0]).toMatchObject({ url: "http://container/api/v1/check?domain=x.dev", auth: "s2", ip: "203.0.113.9", method: "GET" });
+    expect(calls[1]).toMatchObject({ url: "http://container/mcp", method: "POST", body: '{"a":1}' });
+    expect(new URL(calls[2].url).host).toBe("container");
+  });
+});

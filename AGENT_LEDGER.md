@@ -1,5 +1,5 @@
 # post-quantum-ready — agent ledger
-Last run: 2026-12-14 · Status: done for now
+Last run: 2026-12-14 · Status: done for now (deploy awaits Workers Paid)
 
 ## Project
 Post-Quantum Ready grades public websites on post-quantum readiness: a raw TLS 1.3 handshake
@@ -24,6 +24,8 @@ extension and a skill. pnpm 12.26 (pinned), Node ≥ 22.20. Test: `pnpm test` (v
 Checked and fine: probes connect to the resolved, checked IP (no rebinding), tarball scan caps download/unpack size and concurrency, badge SVGs contain only fixed strings, problem+json errors, security headers (no CSP: Next inline scripts need per-request nonces).
 
 ## Done
+- [server] 2026-12-15 (this commit): the origin was Google Cloud Run, gone with GCP, so the site answered 500/503. The app now runs as a Cloudflare Container behind the same Worker: `worker/src/scanner.js` (Durable Object, `enableInternet: true`, instance `basic`, 15 min idle timeout, readiness on /api/v1/research), `worker/src/main.js` entry, `wrangler.toml` `[[containers]]` with Durable Object scheduling, the Worker forwards to `SCANNER.getByName("scanner")` and falls back to ORIGIN_URL without the binding. Container-path test; `docs/deploy.md`.
+- [server] 2026-12-15: rotated ORIGIN_SHARED_SECRET on the live Worker (`wrangler secret put`, new random 32-byte value). The old value only ever unlocked the dead Cloud Run origin.
 - [server] f8da518: claim ledger.
 - [server] cb3b53c: P1 fixed. The Worker copies the path onto the origin URL and refuses any other host; regression test (fails on the old Worker, passes now).
 - [server] 9d10c1c: P2 fixed. Each Docker stage installs the pnpm pinned in `packageManager`.
@@ -31,6 +33,7 @@ Checked and fine: probes connect to the resolved, checked IP (no rebinding), tar
 - [server] 9512485: P4 + P5 fixed. Blocklist expands IPv6 and covers ::/96, written-out mapped v4, fec0::/10, 100::/64, Teredo, 6to4-wrapped private v4 (35-case test; 10 fail on the old function); one-time warning when production runs without ORIGIN_SHARED_SECRET.
 
 ## Verified
+- [server] 2026-12-15: Worker tests 5/5 (incl. container path); `wrangler deploy --dry-run` bundles (5 KB), resolves the SCANNER binding and builds the Docker image locally.
 - [server] Docker (P2): image built from `git archive HEAD` on node:26-slim with the pinned pnpm; container served `/`, `/api/v1/research`, `/openapi.json`, `/llms.txt` with 200.
 - [server] Clean worktree, pnpm 12.26.0 (pinned): `pnpm test` 138 passed, 4 skipped (live probes, LIVE=1 only) before my changes; new tests pass; `pnpm typecheck` (TypeScript 7.0.2 from Dependabot) exit 0.
 - [server] After all fixes: `pnpm test` 175 passed, 4 skipped; `pnpm typecheck` OK; `pnpm build` (Next 16.5.1, Turbopack, TypeScript 7 check) exit 0. Worker and blocklist regression tests fail on the old code.
@@ -41,8 +44,7 @@ Checked and fine: probes connect to the resolved, checked IP (no rebinding), tar
 - [server] CSP → Next app-router inline scripts need per-request nonces, which forces dynamic rendering of every page; headers already set nosniff, XFO DENY (except /embed), Referrer-Policy, Permissions-Policy, HSTS at the Worker.
 
 ## Awaiting owner
-- [server] **Rotate ORIGIN_SHARED_SECRET** (P1 could have leaked it if Cloudflare passed `//` paths through): generate a new value, then `npx wrangler secret put ORIGIN_SHARED_SECRET` in worker/ and set the same value on the container, then deploy the Worker (`cd worker && npx wrangler deploy`). Needs the Cloudflare account that owns the Worker and the container host's env.
-- [server] Redeploy the container from main so the Dockerfile and rate-limit fixes go live.
+- [server] **Upgrade Cloudflare account 207e20… (holds postquantumready.dev) to Workers Paid** ($5/month; Containers are refused on Free). Then: `cd worker && npx wrangler deploy` with a token that has Workers Scripts, Routes and Containers edit (Docker running locally). The secret is already set. Check with the three curl lines in docs/deploy.md, including a Cloudflare-hosted target. Until then the site answers 500.
 
 ## Backlog
 - [server] (low/low) Vendor the Geist fonts for OG cards instead of fetching Google Fonts at runtime (works without them today).

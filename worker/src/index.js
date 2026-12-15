@@ -1,16 +1,22 @@
 // Edge front for Post-Quantum Ready.
 //
 // Workers cannot open raw TCP sockets to Cloudflare-hosted IPs, and the scanner must handshake
-// with any public site (many sit behind Cloudflare). So the app runs on a container origin and
-// this Worker is the public front door: it forwards every request unchanged, proves itself to the
-// origin with a shared secret, and passes the real client IP for per-client rate limiting.
+// with any public site (many sit behind Cloudflare). So the app runs in a container and this
+// Worker is the public front door: it forwards every request unchanged, proves itself to the app
+// with a shared secret, and passes the real client IP for per-client rate limiting.
+//
+// The container is a Cloudflare Container (the SCANNER Durable Object binding, see scanner.js)
+// when the Worker is deployed with it, or any HTTPS origin at ORIGIN_URL otherwise.
+
+// One long-lived container serves every request; the Durable Object queues concurrent ones.
+export const SCANNER_INSTANCE = "scanner";
 
 const HOP_BY_HOP = ["connection", "keep-alive", "proxy-connection", "transfer-encoding", "upgrade", "te", "trailer"];
 
 export default {
   /**
    * @param {Request} request
-   * @param {{ ORIGIN_URL: string, ORIGIN_SHARED_SECRET: string, CANONICAL_HOST?: string }} env
+   * @param {{ ORIGIN_URL?: string, ORIGIN_SHARED_SECRET: string, CANONICAL_HOST?: string, SCANNER?: DurableObjectNamespace }} env
    */
   async fetch(request, env) {
     const incoming = new URL(request.url);
@@ -29,7 +35,8 @@ export default {
     ) {
       return Response.redirect(`https://${env.CANONICAL_HOST}${incoming.pathname}${incoming.search}`, 301);
     }
-    const origin = new URL(env.ORIGIN_URL);
+    // The container answers on any host name; ORIGIN_URL is only needed without the binding.
+    const origin = new URL(env.SCANNER ? "http://container" : env.ORIGIN_URL);
     // Copy the path onto the origin URL instead of resolving it against the origin: a path such
     // as "//evil.example/x" resolves as a protocol-relative URL to another host, which would
     // receive X-Origin-Auth (the shared secret) and the client's headers.
@@ -52,11 +59,14 @@ export default {
       headers,
       redirect: "manual",
       body: request.method === "GET" || request.method === "HEAD" ? undefined : request.body,
+      duplex: "half",
     };
 
     let upstream;
     try {
-      upstream = await fetch(target.toString(), init);
+      upstream = env.SCANNER
+        ? await env.SCANNER.getByName(SCANNER_INSTANCE).fetch(new Request(target.toString(), init))
+        : await fetch(target.toString(), init);
     } catch (err) {
       return problem(502, "Origin unreachable", "The scanner origin did not answer. Try again in a few seconds.");
     }

@@ -9,9 +9,10 @@ handshake to test hybrid ML-KEM key exchange, server preference and CNSA 2.0 gro
 X.509 chain, DNSSEC and CAA, and scores the result. It also scans source code for
 quantum-vulnerable crypto and serves a sourced deadline dataset. One codebase ships as:
 
-- a Next.js web app, REST API and remote MCP server (`src/`), run as a container (Node 24,
-  OpenSSL 3.5) behind a Cloudflare Worker (`worker/`). The scanner needs raw TCP sockets to
-  arbitrary hosts, so it cannot run inside the Worker;
+- a Next.js web app, REST API and remote MCP server (`src/`), run as a container (Node 24+,
+  OpenSSL 3.5) behind a Cloudflare Worker (`worker/`). The container is a Cloudflare Container
+  the Worker starts (`worker/src/scanner.js`, Workers Paid plan); see `docs/deploy.md`. The
+  scanner needs raw TCP sockets to arbitrary hosts, so it cannot run inside the Worker;
 - the `post-quantum-ready` npm package (`cli/`): the CLI and a stdio MCP server, bundled from the
   same `src/lib` code with esbuild;
 - a Claude Code plugin (`.claude-plugin/`), a Gemini CLI extension (`gemini-extension.json`) and an
@@ -45,7 +46,7 @@ src/lib/site-content.ts   site URLs, names, version and page Markdown
 src/app/                  Next.js pages, /api/v1/*, /mcp, /openapi.json, /.well-known/*
 src/data/pq-research.json sourced post-quantum deadline timeline
 cli/                      the post-quantum-ready npm package (CLI + stdio MCP), built by cli/build.mjs
-worker/                   Cloudflare Worker front (wrangler.toml, src/index.js)
+worker/                   Cloudflare Worker front: wrangler.toml, src/index.js (proxy), src/scanner.js (Container), src/main.js (entry)
 public/                   static files: llms.txt, agents.md, pricing.md, robots.txt, icons
 docs/                     guides: enable-ml-kem.md, the December 2026 briefing
 research/                 notes on the deadline dataset
