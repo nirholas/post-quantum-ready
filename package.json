@@ -11,14 +11,14 @@
     "build:cli": "node cli/build.mjs"
   },
   "dependencies": {
-    "@modelcontextprotocol/server": "^2.5.0",
-    "@noble/post-quantum": "^0.8.0",
-    "lucide-react": "^1.92.0",
-    "mcp-handler": "^2.5.0",
-    "next": "^16.5.2",
+    "@modelcontextprotocol/server": "^2.6.0",
+    "@noble/post-quantum": "^0.8.1",
+    "lucide-react": "^1.95.0",
+    "mcp-handler": "^2.6.0",
+    "next": "^16.5.3",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "three": "^0.187.0",
+    "three": "^0.188.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -26,10 +26,10 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.1.0",
-    "@types/three": "^0.187.0",
+    "@types/three": "^0.188.0",
     "esbuild": "^0.28.2",
     "tailwindcss": "^4.1.8",
-    "typescript": "^7.0.2",
+    "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   },
   "description": "Post-Quantum Ready web app, REST API and remote MCP server.",
